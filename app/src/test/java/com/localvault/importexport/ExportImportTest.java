@@ -205,4 +205,27 @@ public class ExportImportTest {
             // ok
         }
     }
+
+    @Test
+    public void prettyPrintedJsonWithoutRecordsReportsSingleError() throws Exception {
+        String json = "{\n  \"version\": 3,\n  \"artifactType\": {\n"
+                + "    \"type\": \"APK\"\n  }\n}";
+        VaultImporter.ParseResult parsed = VaultImporter.parse(json);
+        assertEquals(0, parsed.total());
+        assertEquals(1, parsed.errors.size());
+        parsed.decrypt(null);
+        assertTrue(parsed.records.isEmpty());
+    }
+
+    @Test
+    public void prettyPrintedVaultJsonStillImports() throws Exception {
+        String json = "{\n  \"format\": \"vault\",\n  \"version\": 1,\n  \"records\": [\n"
+                + "    {\"id\": \"r1\", \"name\": \"示例\"}\n  ]\n}";
+        VaultImporter.ParseResult parsed = VaultImporter.parse(json);
+        parsed.decrypt(null);
+        assertEquals(1, parsed.total());
+        assertEquals(1, parsed.records.size());
+        assertTrue(parsed.errors.isEmpty());
+        assertEquals("示例", parsed.records.get(0).name);
+    }
 }

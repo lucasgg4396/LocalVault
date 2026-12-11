@@ -277,7 +277,7 @@ public class SettingsActivity extends BaseActivity {
             return;
         }
         unlocker.authenticate(cipher, getString(R.string.biometric_unlock),
-                getString(R.string.unlock_with_fingerprint), new BiometricUnlocker.Callback() {
+                getString(R.string.fingerprint_enroll_hint), new BiometricUnlocker.Callback() {
                     @Override
                     public void onSuccess(final Cipher resultCipher) {
                         new Thread(new Runnable() {

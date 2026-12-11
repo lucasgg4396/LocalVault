@@ -123,3 +123,44 @@
 - 旧真机 KDF 实测：PBKDF2-HMAC-SHA256 600,000 次约 **11.3 秒/次**
   （创建 11.4s、验证 11.3s），这是创建密码库慢与“点确认像没反应”的原因。
 - 未覆盖：真机系统指纹弹窗的人工回归、SAF 文件选择器的导出/导入端到端流程。
+
+## 10. 增量验证（Android 7 / API 24–27 兼容）
+
+### 10.1 根因确认
+
+- 在真机 vivo X7（Android 7.1.1 / API 25）上直接用系统自带 `org.json` 解析
+  `mock-data.json`：整份解析成功（`version=1`、`records=8`），逐行解析则有 223 行失败。
+- 结论：**低版本 JSON 解析器不存在兼容问题**；“存在错误记录 / 非法 JSON”来自导入器在
+  整份解析失败后静默回退逐行解析。本次仅调整该错误分支：美化排版的多行 JSON
+  不再逐行误报，改为提示“文件不是可导入的密码库 JSON（缺少 records 数组）”。
+  正常 JSON / TXT(JSONL) 导入逻辑与所有高版本行为保持不变。
+- 指纹根因：API < 28 走 `FingerprintManager`，该 API 本身不提供任何系统界面，
+  原实现既无自绘弹窗也无超时，导致“看不到指纹框、解锁页一直 loading 且密码框被禁用”。
+
+### 10.2 本次改动
+
+| 文件 | 内容 |
+|---|---|
+| `auth/BiometricUnlocker.java` | legacy 分支新增自绘指纹弹窗（标题/进度/提示/取消），失败可重试、取消或错误统一回调一次，页面退后台时正确回调解锁状态 |
+| `res/layout/dialog_fingerprint.xml` | 新增指纹提示弹窗布局 |
+| `res/values/strings.xml` | 修正“启用指纹解锁需要验证主密码”的过期文案，新增启用提示 |
+| `ui/settings/SettingsActivity.java` | 启用指纹时传入按压指纹的提示文案 |
+| `importexport/VaultImporter.java` | 多行 JSON 解析失败时给出准确错误，不再逐行误报“非法 JSON” |
+| `test/.../ExportImportTest.java` | 新增 2 项：多行非密码库 JSON 只报 1 条错误；多行密码库 JSON 正常导入 |
+
+### 10.3 验证结果
+
+| 命令 | 结果 |
+|---|---|
+| `.\gradlew.bat testDebugUnitTest` | 通过（46 项） |
+| `.\gradlew.bat lintDebug` | 0 error |
+| `.\gradlew.bat assembleRelease` | 成功；release APK **114,232 → 115,572 字节（+1,340 B，约 +1.2%）**，未引入任何新依赖 |
+
+真机 vivo X7（API 25，release 包）：
+
+- 解锁页已显示自绘指纹弹窗：标题“解锁密码库”、提示“使用指纹解锁”、取消按钮，
+  不再出现“一直 loading 且无法输入主密码”的状态。
+- 该机型屏蔽了 adb 模拟触控（`input tap/keyevent` 对应用无效），
+  指纹按压/取消后回退主密码的最终人工操作需在手机上完成。
+- 未覆盖：API 25 真机上完整的指纹启用、解锁按压路径（需人工按压传感器）；
+  文件选择器导入实际文件的端到端流程。

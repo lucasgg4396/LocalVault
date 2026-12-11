@@ -112,10 +112,22 @@ public final class VaultImporter {
         }
         if (root != null && root.optJSONArray("records") != null) {
             parseJson(root, result);
+        } else if (looksLikeMultilineJson(trimmed)) {
+            // 美化排版的多行 JSON：整份解析失败时不能退回逐行解析，
+            // 否则会把每一行都误报为“非法 JSON”。
+            result.format = "json";
+            result.errors.add("文件不是可导入的密码库 JSON（缺少 records 数组）");
         } else {
             parseTxt(text, result);
         }
         return result;
+    }
+
+    /** 首行只有 "{" 或 "[" 时，说明是多行 JSON 文档而非 TXT(JSONL) 记录行。 */
+    private static boolean looksLikeMultilineJson(String trimmed) {
+        int lineEnd = trimmed.indexOf('\n');
+        String firstLine = (lineEnd < 0 ? trimmed : trimmed.substring(0, lineEnd)).trim();
+        return "{".equals(firstLine) || "[".equals(firstLine);
     }
 
     private static void parseJson(JSONObject root, ParseResult result) throws UnsupportedFormatException {

@@ -99,7 +99,8 @@
     <string name="screenshot_protection_summary">阻止系统截屏与最近任务预览</string>
     <string name="screenshot_protection_warning">当前应用允许截屏，请注意安全风险</string>
     <string name="biometric_unlock">指纹解锁</string>
-    <string name="biometric_enable_prompt">启用指纹解锁需要验证主密码</string>
+    <string name="biometric_enable_prompt">点击“确定”后，请按压指纹传感器完成启用。</string>
+    <string name="fingerprint_enroll_hint">请按压指纹传感器完成启用</string>
     <string name="biometric_unavailable">此设备不支持安全的指纹解锁</string>
     <string name="biometric_failed">指纹验证失败</string>
     <string name="biometric_invalidated">指纹密钥已失效，请使用主密码解锁后重新启用</string>
