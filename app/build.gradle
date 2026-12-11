@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.localvault'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.localvault"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+        vectorDrawables.useSupportLibrary = false
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 仅用于本地验证 Release APK 可安装；正式分发前请替换为自有签名。
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    packaging {
+        resources {
+            excludes += ['META-INF/*.version', 'META-INF/MANIFEST.MF']
+        }
+    }
+
+    lint {
+        abortOnError true
+        checkReleaseBuilds true
+        disable 'MissingTranslation'
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    // 仅用于 JVM 单元测试中的 org.json 兼容实现，不会打入 APK。
+    testImplementation 'org.json:json:20240303'
+
+    // 仅用于设备端集成测试，不会打入 APK。
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.6.1'
+}

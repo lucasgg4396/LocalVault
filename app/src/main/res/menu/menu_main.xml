@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/action_import_export"
+        android:title="@string/import_export"
+        android:showAsAction="never" />
+    <item
+        android:id="@+id/action_filter_tags"
+        android:title="@string/filter_tags"
+        android:showAsAction="never" />
+    <item
+        android:id="@+id/action_settings"
+        android:title="@string/settings"
+        android:showAsAction="never" />
+    <item
+        android:id="@+id/action_lock"
+        android:title="@string/lock"
+        android:showAsAction="never" />
+</menu>

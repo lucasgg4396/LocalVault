@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="16dp"
+        android:paddingTop="8dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="32dp">
+
+        <TextView style="@style/FieldLabel" android:text="@string/name" />
+        <EditText
+            android:id="@+id/edit_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/name"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/category" />
+        <AutoCompleteTextView
+            android:id="@+id/edit_category"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:completionThreshold="0"
+            android:hint="@string/category_hint"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/app_field" />
+        <EditText
+            android:id="@+id/edit_app"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/website" />
+        <EditText
+            android:id="@+id/edit_website"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textUri"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/username" />
+        <EditText
+            android:id="@+id/edit_username"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/password" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/edit_password"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="@string/password"
+                android:importantForAutofill="no"
+                android:inputType="textPassword"
+                android:maxLines="1" />
+
+            <Button
+                android:id="@+id/generate_password"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minWidth="0dp"
+                android:text="@string/generate"
+                android:textAllCaps="false" />
+        </LinearLayout>
+
+        <TextView style="@style/FieldLabel" android:text="@string/phone" />
+        <EditText
+            android:id="@+id/edit_phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/phone"
+            android:inputType="phone"
+            android:maxLines="2" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/email" />
+        <EditText
+            android:id="@+id/edit_email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:maxLines="2" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/recovery_email" />
+        <EditText
+            android:id="@+id/edit_recovery_email"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textEmailAddress"
+            android:maxLines="2" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/recovery_phone" />
+        <EditText
+            android:id="@+id/edit_recovery_phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="phone"
+            android:maxLines="2" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/security_question" />
+        <EditText
+            android:id="@+id/edit_security_question"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:maxLines="3" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/security_answer" />
+        <EditText
+            android:id="@+id/edit_security_answer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="2" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/notes" />
+        <EditText
+            android:id="@+id/edit_notes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:inputType="textMultiLine"
+            android:minLines="3"
+            android:maxLines="8" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/tags" />
+        <EditText
+            android:id="@+id/edit_tags"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/tags_hint"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/custom_fields" />
+        <LinearLayout
+            android:id="@+id/custom_fields_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/add_custom_field"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/add_custom_field"
+            android:textAllCaps="false" />
+    </LinearLayout>
+</ScrollView>
