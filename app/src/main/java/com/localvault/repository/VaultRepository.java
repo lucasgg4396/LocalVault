@@ -299,8 +299,19 @@ public final class VaultRepository {
         return new ArrayList<>(bad);
     }
 
-    public synchronized void changeMasterPassword(char[] oldPassword, char[] newPassword)
-            throws GeneralSecurityException, VaultLockedException {
+    /** 校验输入的主密码是否正确（供导出时使用主密码加密等场景）。 */
+    public synchronized boolean verifyMasterPassword(char[] password) throws GeneralSecurityException {
+        VaultMeta m = getMeta();
+        if (m == null || dek == null) {
+            return false;
+        }
+        byte[] check = VaultKeyManager.unlock(m, password);
+        boolean matches = Bytes.constantTimeEquals(check, dek);
+        Bytes.zero(check);
+        return matches;
+    }
+
+    public synchronized void changeMasterPassword(char[] oldPassword, char[] newPassword)            throws GeneralSecurityException, VaultLockedException {
         requireUnlocked();
         VaultMeta m = getMeta();
         byte[] check = VaultKeyManager.unlock(m, oldPassword);

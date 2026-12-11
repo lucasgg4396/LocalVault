@@ -37,6 +37,7 @@
             android:id="@+id/edit_app"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="@string/app_field"
             android:inputType="text"
             android:maxLines="1" />
 
@@ -45,6 +46,7 @@
             android:id="@+id/edit_website"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:hint="@string/website"
             android:inputType="textUri"
             android:maxLines="1" />
 
@@ -82,6 +84,34 @@
                 android:textAllCaps="false" />
         </LinearLayout>
 
+        <TextView
+            android:id="@+id/edit_password_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textColor="@color/error"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:text="@string/password_chars_hint"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/secret_key" />
+        <EditText
+            android:id="@+id/edit_secret"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="top"
+            android:hint="@string/secret_key"
+            android:importantForAutofill="no"
+            android:inputType="textMultiLine|textVisiblePassword"
+            android:maxLines="4" />
+
         <TextView style="@style/FieldLabel" android:text="@string/phone" />
         <EditText
             android:id="@+id/edit_phone"
@@ -115,6 +145,32 @@
             android:inputType="phone"
             android:maxLines="2" />
 
+        <TextView style="@style/FieldLabel" android:text="@string/two_factor" />
+        <EditText
+            android:id="@+id/edit_two_factor"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/two_factor_secret" />
+        <EditText
+            android:id="@+id/edit_two_factor_secret"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textVisiblePassword"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/two_factor_recovery" />
+        <EditText
+            android:id="@+id/edit_two_factor_recovery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:importantForAutofill="no"
+            android:inputType="textVisiblePassword"
+            android:maxLines="2" />
+
         <TextView style="@style/FieldLabel" android:text="@string/security_question" />
         <EditText
             android:id="@+id/edit_security_question"
@@ -131,6 +187,21 @@
             android:inputType="text"
             android:maxLines="2" />
 
+        <TextView style="@style/FieldLabel" android:text="@string/registered_at" />
+        <EditText
+            android:id="@+id/edit_registered_at"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/registered_at_hint"
+            android:inputType="text"
+            android:maxLines="1" />
+
+        <TextView style="@style/FieldLabel" android:text="@string/status" />
+        <Spinner
+            android:id="@+id/edit_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
         <TextView style="@style/FieldLabel" android:text="@string/notes" />
         <EditText
             android:id="@+id/edit_notes"
@@ -139,7 +210,8 @@
             android:gravity="top"
             android:inputType="textMultiLine"
             android:minLines="3"
-            android:maxLines="8" />
+            android:maxLines="12"
+            android:scrollbars="vertical" />
 
         <TextView style="@style/FieldLabel" android:text="@string/tags" />
         <EditText

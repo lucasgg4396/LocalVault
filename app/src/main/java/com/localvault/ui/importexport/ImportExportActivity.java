@@ -97,10 +97,18 @@ public class ImportExportActivity extends BaseActivity {
         final RadioGroup modeGroup = view.findViewById(R.id.mode_group);
         final TextView scopeDetail = view.findViewById(R.id.scope_detail);
         final EditText passwordInput = view.findViewById(R.id.backup_password);
+        final View generatePassword = view.findViewById(R.id.generate_backup_password);
         final TextView note = view.findViewById(R.id.export_note);
 
         dialogSelectedRecords = new ArrayList<>();
         dialogSelectedCategory = null;
+
+        generatePassword.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                UiUtil.showPasswordGenerator(ImportExportActivity.this, passwordInput);
+            }
+        });
 
         final Runnable updateDetail = new Runnable() {
             @Override
@@ -108,6 +116,7 @@ public class ImportExportActivity extends BaseActivity {
                 int modeId = modeGroup.getCheckedRadioButtonId();
                 boolean plaintext = modeId == R.id.mode_plain;
                 passwordInput.setVisibility(plaintext ? View.GONE : View.VISIBLE);
+                generatePassword.setVisibility(plaintext ? View.GONE : View.VISIBLE);
                 note.setText(plaintext ? R.string.plaintext_warning : R.string.export_encrypted_note);
                 int scopeId = scopeGroup.getCheckedRadioButtonId();
                 if (scopeId == R.id.scope_category) {
@@ -275,15 +284,87 @@ public class ImportExportActivity extends BaseActivity {
 
         String password = passwordInput.getText().toString();
         boolean needsPassword = VaultExporter.requiresEncryption(mode, policy, records);
-        if (needsPassword && password.isEmpty()) {
-            UiUtil.toast(this, R.string.backup_password_required);
+        if (!needsPassword) {
+            beginExport(json, records, mode, policy, null, dialog);
             return;
         }
+        if (password.isEmpty()) {
+            // 未填写备份密码：提示改用应用主登录密码，并要求输入主密码确认
+            dialog.dismiss();
+            promptMasterPassword(json, records, mode, policy);
+            return;
+        }
+        if (password.length() < 4) {
+            UiUtil.toast(this, R.string.backup_password_too_short);
+            return;
+        }
+        beginExport(json, records, mode, policy, password.toCharArray(), dialog);
+    }
 
+    /** 备份密码留空时，输入主密码确认后使用主密码加密导出。 */
+    private void promptMasterPassword(final boolean json, final List<VaultRecord> records,
+                                      final VaultExporter.FieldMode mode, final FieldPolicy policy) {
+        final EditText input = new EditText(this);
+        input.setHint(R.string.master_password);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        int pad = UiUtil.dp(this, 20);
+        input.setPadding(pad, pad, pad, pad);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.backup_password)
+                .setMessage(getString(R.string.export_use_master_note) + "\n\n"
+                        + getString(R.string.export_use_master_confirm))
+                .setView(input)
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        final char[] password = input.getText().toString().toCharArray();
+                        if (password.length == 0) {
+                            Bytes.zero(password);
+                            return;
+                        }
+                        new Thread(new Runnable() {
+                            @Override
+                            public void run() {
+                                boolean ok = false;
+                                try {
+                                    ok = repository.verifyMasterPassword(password);
+                                } catch (Exception ignored) {
+                                    ok = false;
+                                }
+                                if (ok) {
+                                    runOnUiThread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            beginExport(json, records, mode, policy, password, null);
+                                        }
+                                    });
+                                } else {
+                                    Bytes.zero(password);
+                                    runOnUiThread(new Runnable() {
+                                        @Override
+                                        public void run() {
+                                            UiUtil.toast(ImportExportActivity.this,
+                                                    R.string.wrong_password);
+                                            promptMasterPassword(json, records, mode, policy);
+                                        }
+                                    });
+                                }
+                            }
+                        }).start();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void beginExport(boolean json, List<VaultRecord> records,
+                             VaultExporter.FieldMode mode, FieldPolicy policy,
+                             char[] password, AlertDialog dialog) {
         pendingExportRecords = records;
         pendingMode = mode;
         pendingPolicy = policy;
-        pendingPassword = password.isEmpty() ? null : password.toCharArray();
+        pendingPassword = password;
         pendingJson = json;
 
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date());
@@ -291,7 +372,9 @@ public class ImportExportActivity extends BaseActivity {
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(json ? "application/json" : "text/plain");
         intent.putExtra(Intent.EXTRA_TITLE, "vault-" + stamp + (json ? ".json" : ".txt"));
-        dialog.dismiss();
+        if (dialog != null) {
+            dialog.dismiss();
+        }
         startActivityForResult(intent, json ? REQ_CREATE_JSON : REQ_CREATE_TXT);
     }
 

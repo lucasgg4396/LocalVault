@@ -4,6 +4,11 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.TextWatcher;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
@@ -82,8 +87,7 @@ public class SettingsActivity extends BaseActivity {
                 showClipboardDialog();
             }
         });
-        addRow(R.string.screenshot_protection,
-                settings.isScreenshotProtectionEnabled() ? getString(R.string.enabled) : getString(R.string.disabled),
+        addRow(R.string.screenshot_protection, screenshotSummary(),
                 new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
@@ -120,7 +124,8 @@ public class SettingsActivity extends BaseActivity {
                         runIntegrityCheck();
                     }
                 });
-        addRow(R.string.about, "Vault " + BuildConfig.VERSION_NAME, new View.OnClickListener() {
+        addRow(R.string.about, getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME,
+                new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 new AlertDialog.Builder(SettingsActivity.this)
@@ -143,6 +148,19 @@ public class SettingsActivity extends BaseActivity {
         divider.setBackgroundColor(getResources().getColor(R.color.divider));
         container.addView(divider, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 1));
+    }
+
+    private CharSequence screenshotSummary() {
+        if (settings.isScreenshotProtectionEnabled()) {
+            return getString(R.string.enabled);
+        }
+        SpannableStringBuilder sb = new SpannableStringBuilder(getString(R.string.disabled));
+        sb.append(' ');
+        int start = sb.length();
+        sb.append(getString(R.string.screenshot_protection_warning));
+        sb.setSpan(new ForegroundColorSpan(getResources().getColor(R.color.error)),
+                start, sb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return sb;
     }
 
     private String autoLockSummary() {
@@ -307,11 +325,40 @@ public class SettingsActivity extends BaseActivity {
                 });
     }
 
+    private void refreshNewPasswordError(TextView errorView, String password) {
+        if (password.isEmpty()) {
+            errorView.setVisibility(View.GONE);
+            return;
+        }
+        int error = UiUtil.passwordFormatError(password, 4);
+        if (error == 0) {
+            errorView.setVisibility(View.GONE);
+        } else {
+            errorView.setText(error);
+            errorView.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void showChangePasswordDialog() {
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_change_password, null);
         final EditText oldPw = view.findViewById(R.id.old_password);
         final EditText newPw = view.findViewById(R.id.new_password);
         final EditText confirmPw = view.findViewById(R.id.confirm_new_password);
+        final TextView newError = view.findViewById(R.id.new_password_error);
+        newPw.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                refreshNewPasswordError(newError, s.toString());
+            }
+        });
         final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.change_master_password)
                 .setView(view)
@@ -326,8 +373,10 @@ public class SettingsActivity extends BaseActivity {
                     public void onClick(View v) {
                         final String oldValue = oldPw.getText().toString();
                         String newValue = newPw.getText().toString();
-                        if (newValue.length() < 8) {
-                            UiUtil.toast(SettingsActivity.this, R.string.password_too_short);
+                        int error = UiUtil.passwordFormatError(newValue, 4);
+                        if (error != 0) {
+                            refreshNewPasswordError(newError, newValue);
+                            newPw.requestFocus();
                             return;
                         }
                         if (!newValue.equals(confirmPw.getText().toString())) {

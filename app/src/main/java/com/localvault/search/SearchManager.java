@@ -116,6 +116,8 @@ public final class SearchManager {
         append(sb, r.recoveryPhone);
         append(sb, r.securityQuestion);
         append(sb, r.securityAnswer);
+        append(sb, r.twoFactor);
+        append(sb, r.registeredAt);
         append(sb, r.notes);
         append(sb, r.category);
         if (r.tags != null) {
@@ -133,7 +135,7 @@ public final class SearchManager {
                 append(sb, f.value);
             }
         }
-        // 记录本身的主密码字段从不加入。
+        // 记录本身的主密码、密钥与两步验证密钥字段从不加入。
         return normalize(sb.toString());
     }
 

@@ -22,8 +22,9 @@ public final class VaultImporter {
     public static final int MAX_SUPPORTED_VERSION = VaultExporter.FORMAT_VERSION;
 
     private static final String[] STRING_FIELDS = {
-            "name", "category", "app", "website", "username", "password", "phone", "email",
-            "recoveryEmail", "recoveryPhone", "securityQuestion", "securityAnswer", "notes"
+            "name", "category", "app", "website", "username", "password", "secret", "phone",
+            "email", "recoveryEmail", "recoveryPhone", "securityQuestion", "securityAnswer",
+            "twoFactor", "twoFactorSecret", "twoFactorRecovery", "status", "registeredAt", "notes"
     };
 
     public static final class UnsupportedFormatException extends Exception {
@@ -287,6 +288,9 @@ public final class VaultImporter {
             case "password":
                 r.password = value;
                 break;
+            case "secret":
+                r.secret = value;
+                break;
             case "phone":
                 r.phone = value;
                 break;
@@ -304,6 +308,22 @@ public final class VaultImporter {
                 break;
             case "securityAnswer":
                 r.securityAnswer = value;
+                break;
+            case "twoFactor":
+                r.twoFactor = value;
+                break;
+            case "twoFactorSecret":
+                r.twoFactorSecret = value;
+                break;
+            case "twoFactorRecovery":
+                r.twoFactorRecovery = value;
+                break;
+            case "status":
+                r.status = VaultRecord.STATUS_DELETED.equals(value)
+                        ? VaultRecord.STATUS_DELETED : VaultRecord.STATUS_NORMAL;
+                break;
+            case "registeredAt":
+                r.registeredAt = value;
                 break;
             case "notes":
                 r.notes = value;

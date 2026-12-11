@@ -3,18 +3,19 @@ package com.localvault.ui.edit;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.MotionEvent;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
-import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
-import android.widget.SeekBar;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -25,7 +26,6 @@ import com.localvault.model.CustomField;
 import com.localvault.model.VaultRecord;
 import com.localvault.repository.VaultRepository;
 import com.localvault.ui.BaseActivity;
-import com.localvault.util.PasswordGenerator;
 import com.localvault.util.UiUtil;
 
 import org.json.JSONException;
@@ -43,6 +43,10 @@ public class RecordEditActivity extends BaseActivity {
             CustomField.TYPE_EMAIL, CustomField.TYPE_PHONE, CustomField.TYPE_MULTILINE
     };
 
+    private static final String[] STATUS_VALUES = {
+            VaultRecord.STATUS_NORMAL, VaultRecord.STATUS_DELETED
+    };
+
     private VaultRepository repository;
     private VaultRecord record;
     private boolean isNew;
@@ -53,12 +57,19 @@ public class RecordEditActivity extends BaseActivity {
     private EditText websiteInput;
     private EditText usernameInput;
     private EditText passwordInput;
+    private TextView passwordError;
+    private EditText secretInput;
     private EditText phoneInput;
     private EditText emailInput;
     private EditText recoveryEmailInput;
     private EditText recoveryPhoneInput;
     private EditText securityQuestionInput;
     private EditText securityAnswerInput;
+    private EditText twoFactorInput;
+    private EditText twoFactorSecretInput;
+    private EditText twoFactorRecoveryInput;
+    private EditText registeredAtInput;
+    private Spinner statusInput;
     private EditText notesInput;
     private EditText tagsInput;
     private LinearLayout customContainer;
@@ -101,6 +112,55 @@ public class RecordEditActivity extends BaseActivity {
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this,
                 android.R.layout.simple_dropdown_item_1line, repository.listCategories());
         categoryInput.setAdapter(categoryAdapter);
+        categoryInput.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                categoryInput.showDropDown();
+            }
+        });
+
+        ArrayAdapter<String> statusAdapter = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item,
+                new String[]{getString(R.string.status_normal), getString(R.string.status_deleted)});
+        statusAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        statusInput.setAdapter(statusAdapter);
+        statusInput.setSelection(VaultRecord.STATUS_DELETED.equals(record.status) ? 1 : 0);
+
+        // 密码不合规时在输入框下方显示红字提示
+        passwordInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                refreshPasswordError();
+            }
+        });
+
+        refreshPasswordError();
+
+        // 备注高度自适应，但最大不超过屏幕的 60%，超出后内部滚动
+        int lineHeight = Math.max(notesInput.getLineHeight(), UiUtil.dp(this, 20));
+        int screenHeight = getResources().getDisplayMetrics().heightPixels;
+        int maxLines = Math.max(4, (int) (screenHeight * 0.6f / lineHeight));
+        notesInput.setMaxLines(maxLines);
+        notesInput.setVerticalScrollBarEnabled(true);
+        notesInput.setOnTouchListener(new View.OnTouchListener() {
+            @Override
+            public boolean onTouch(View v, MotionEvent event) {
+                android.text.Layout layout = notesInput.getLayout();
+                boolean scrollable = layout != null && notesInput.getHeight() > 0
+                        && layout.getHeight() > notesInput.getHeight()
+                        - notesInput.getCompoundPaddingTop() - notesInput.getCompoundPaddingBottom();
+                v.getParent().requestDisallowInterceptTouchEvent(scrollable);
+                return false;
+            }
+        });
 
         findViewById(R.id.add_custom_field).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -111,7 +171,7 @@ public class RecordEditActivity extends BaseActivity {
         findViewById(R.id.generate_password).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showPasswordGenerator();
+                UiUtil.showPasswordGenerator(RecordEditActivity.this, passwordInput);
             }
         });
 
@@ -125,12 +185,19 @@ public class RecordEditActivity extends BaseActivity {
         websiteInput = findViewById(R.id.edit_website);
         usernameInput = findViewById(R.id.edit_username);
         passwordInput = findViewById(R.id.edit_password);
+        passwordError = findViewById(R.id.edit_password_error);
+        secretInput = findViewById(R.id.edit_secret);
         phoneInput = findViewById(R.id.edit_phone);
         emailInput = findViewById(R.id.edit_email);
         recoveryEmailInput = findViewById(R.id.edit_recovery_email);
         recoveryPhoneInput = findViewById(R.id.edit_recovery_phone);
         securityQuestionInput = findViewById(R.id.edit_security_question);
         securityAnswerInput = findViewById(R.id.edit_security_answer);
+        twoFactorInput = findViewById(R.id.edit_two_factor);
+        twoFactorSecretInput = findViewById(R.id.edit_two_factor_secret);
+        twoFactorRecoveryInput = findViewById(R.id.edit_two_factor_recovery);
+        registeredAtInput = findViewById(R.id.edit_registered_at);
+        statusInput = findViewById(R.id.edit_status);
         notesInput = findViewById(R.id.edit_notes);
         tagsInput = findViewById(R.id.edit_tags);
         customContainer = findViewById(R.id.custom_fields_container);
@@ -143,12 +210,17 @@ public class RecordEditActivity extends BaseActivity {
         websiteInput.setText(record.website);
         usernameInput.setText(record.username);
         passwordInput.setText(record.password);
+        secretInput.setText(record.secret);
         phoneInput.setText(record.phone);
         emailInput.setText(record.email);
         recoveryEmailInput.setText(record.recoveryEmail);
         recoveryPhoneInput.setText(record.recoveryPhone);
         securityQuestionInput.setText(record.securityQuestion);
         securityAnswerInput.setText(record.securityAnswer);
+        twoFactorInput.setText(record.twoFactor);
+        twoFactorSecretInput.setText(record.twoFactorSecret);
+        twoFactorRecoveryInput.setText(record.twoFactorRecovery);
+        registeredAtInput.setText(record.registeredAt);
         notesInput.setText(record.notes);
         tagsInput.setText(record.tagsJoined());
         customContainer.removeAllViews();
@@ -200,71 +272,6 @@ public class RecordEditActivity extends BaseActivity {
         customContainer.addView(row);
     }
 
-    private void showPasswordGenerator() {
-        View view = LayoutInflater.from(this).inflate(R.layout.dialog_password_generator, null);
-        final EditText preview = view.findViewById(R.id.generated_password);
-        final SeekBar seek = view.findViewById(R.id.length_seek);
-        final TextView lengthLabel = view.findViewById(R.id.length_label);
-        final CheckBox upper = view.findViewById(R.id.option_upper);
-        final CheckBox lower = view.findViewById(R.id.option_lower);
-        final CheckBox digits = view.findViewById(R.id.option_digits);
-        final CheckBox symbols = view.findViewById(R.id.option_symbols);
-        seek.setProgress(20);
-
-        final Runnable regenerate = new Runnable() {
-            @Override
-            public void run() {
-                int length = Math.max(seek.getProgress(), 6);
-                lengthLabel.setText(getString(R.string.length) + ": " + length);
-                preview.setText(PasswordGenerator.generate(length, upper.isChecked(),
-                        lower.isChecked(), digits.isChecked(), symbols.isChecked()));
-                preview.setSelection(preview.getText().length());
-            }
-        };
-        regenerate.run();
-
-        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (fromUser) {
-                    lengthLabel.setText(getString(R.string.length) + ": " + Math.max(progress, 6));
-                }
-            }
-
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                regenerate.run();
-            }
-        });
-        View.OnClickListener options = new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                regenerate.run();
-            }
-        };
-        upper.setOnClickListener(options);
-        lower.setOnClickListener(options);
-        digits.setOnClickListener(options);
-        symbols.setOnClickListener(options);
-        view.findViewById(R.id.regenerate).setOnClickListener(options);
-
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.generated_password)
-                .setView(view)
-                .setPositiveButton(R.string.use_password, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        passwordInput.setText(preview.getText().toString());
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
     private String signature() {
         try {
             return RecordCodec.toJsonString(collectRecord()).replaceAll("\"updatedAt\":\\d+", "");
@@ -283,12 +290,18 @@ public class RecordEditActivity extends BaseActivity {
         r.website = websiteInput.getText().toString().trim();
         r.username = usernameInput.getText().toString().trim();
         r.password = passwordInput.getText().toString();
+        r.secret = secretInput.getText().toString();
         r.phone = phoneInput.getText().toString().trim();
         r.email = emailInput.getText().toString().trim();
         r.recoveryEmail = recoveryEmailInput.getText().toString().trim();
         r.recoveryPhone = recoveryPhoneInput.getText().toString().trim();
         r.securityQuestion = securityQuestionInput.getText().toString().trim();
         r.securityAnswer = securityAnswerInput.getText().toString().trim();
+        r.twoFactor = twoFactorInput.getText().toString().trim();
+        r.twoFactorSecret = twoFactorSecretInput.getText().toString();
+        r.twoFactorRecovery = twoFactorRecoveryInput.getText().toString();
+        r.registeredAt = registeredAtInput.getText().toString().trim();
+        r.status = STATUS_VALUES[Math.max(statusInput.getSelectedItemPosition(), 0)];
         r.notes = notesInput.getText().toString();
         r.tags = new ArrayList<>();
         for (String tag : tagsInput.getText().toString().split("[,，]")) {
@@ -318,8 +331,26 @@ public class RecordEditActivity extends BaseActivity {
         return r;
     }
 
+    private boolean isPasswordValid(String password) {
+        return UiUtil.passwordFormatError(password, 0) == 0;
+    }
+
+    private void refreshPasswordError() {
+        if (isPasswordValid(passwordInput.getText().toString())) {
+            passwordError.setVisibility(View.GONE);
+        } else {
+            passwordError.setText(R.string.password_invalid_chars);
+            passwordError.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void save() {
         VaultRecord updated = collectRecord();
+        if (!isPasswordValid(updated.password)) {
+            refreshPasswordError();
+            passwordInput.requestFocus();
+            return;
+        }
         if (updated.name.isEmpty() && updated.website.isEmpty() && updated.username.isEmpty()) {
             UiUtil.toast(this, R.string.name_required);
             return;

@@ -30,6 +30,13 @@
 records.payload (BLOB)
 ```
 
+主密码最低 4 位是产品下限；4 位口令空间很小，只能防误输入，无法抵抗离线爆破。
+字符集校验（字母、数字与指定符号）只保证格式，强度仍取决于长度与随机性，
+建议使用 12 位以上随机密码。
+
+性能：Android 7 老机型实测 PBKDF2-HMAC-SHA256 600,000 次约 11 秒/次，
+创建密码库与解锁均需等待该耗时；迭代次数已写入密码库元数据，后续调整只影响新库。
+
 ### 2.1 DEK
 
 - 32 字节，`SecureRandom` 生成。
@@ -93,6 +100,10 @@ dekCheck = AES-GCM(DEK, "vault-dek-check-v1", AAD="vault-dek-check-v1")
 ```
 
 - 加密元数据写入文件（TXT 首行 / JSON 的 `encryption` 字段）。
+- 备份密码留空时，应用要求再次输入主登录密码并校验，校验通过后以主密码作为
+  备份密码；导出仍使用独立随机盐，因此不会复用密码库的 KEK。
+- 非空备份密码目前至少 4 位。4 位密码空间很小，只能防误输入，无法抵抗离线
+  爆破；建议使用应用内生成器产生 12 位以上随机密码。
 - 包含随机 `check` 密文用于尽早发现错误备份密码。
 - 字段信封：`{"enc":true,"v":1,"alg":"AES-256-GCM","n":...,"c":...}`。
 - 字段 AAD：`vault-export-v1|<recordId>|<fieldKey>`，防止字段互换。
@@ -112,7 +123,7 @@ dekCheck = AES-GCM(DEK, "vault-dek-check-v1", AAD="vault-dek-check-v1")
   - `setInvalidatedByBiometricEnrollment(true)`：新增/删除指纹后密钥失效；
   - `setRandomizedEncryptionRequired(true)`。
 - 启用流程：用户已解锁 → 生成密钥 → 指纹认证 → 使用认证后的 Cipher 加密 DEK
-  → 保存 iv + 密文到私有 SharedPreferences。
+  → 保存 iv + 密文到私有 SharedPreferences；启用时不需要再次输入主密码。
 - 解锁流程：从 SharedPreferences 取 iv → 初始化解密 Cipher → 指纹认证 →
   使用认证后的 Cipher 解出 DEK → 校验 → 加载记录。
 - 密钥失效（`KeyPermanentlyInvalidatedException` 等）或设备安全设置变化：
@@ -130,6 +141,7 @@ dekCheck = AES-GCM(DEK, "vault-dek-check-v1", AAD="vault-dek-check-v1")
 | 记录明文 | 解密后写入缓存（Java String）；锁定时清空缓存 |
 | 数据库明文 | 仅在加密前短暂存在于 `byte[]`，`finally` 清零 |
 | 导出密钥 | 导出结束 `finally` 清零 char[]；密钥字节仅在本次导出内使用 |
+| 导出主密码 | 留空备份密码时临时输入，仅用于本次 KDF 与导出，结束后清零 char[] |
 
 说明：Java `String` 不可变，无法保证立即从内存消失；本应用不声称能防御
 Root/内存取证。

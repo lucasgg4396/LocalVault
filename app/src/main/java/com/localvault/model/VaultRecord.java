@@ -10,6 +10,9 @@ import java.util.UUID;
  */
 public final class VaultRecord {
 
+    public static final String STATUS_NORMAL = "normal";
+    public static final String STATUS_DELETED = "deleted";
+
     public String id;
     public String category;
     public String name;
@@ -17,12 +20,18 @@ public final class VaultRecord {
     public String website;
     public String username;
     public String password;
+    public String secret;
     public String phone;
     public String email;
     public String recoveryEmail;
     public String recoveryPhone;
     public String securityQuestion;
     public String securityAnswer;
+    public String twoFactor;
+    public String twoFactorSecret;
+    public String twoFactorRecovery;
+    public String status;
+    public String registeredAt;
     public String notes;
     public List<String> tags;
     public List<CustomField> customFields;
@@ -38,12 +47,18 @@ public final class VaultRecord {
         this.website = "";
         this.username = "";
         this.password = "";
+        this.secret = "";
         this.phone = "";
         this.email = "";
         this.recoveryEmail = "";
         this.recoveryPhone = "";
         this.securityQuestion = "";
         this.securityAnswer = "";
+        this.twoFactor = "";
+        this.twoFactorSecret = "";
+        this.twoFactorRecovery = "";
+        this.status = STATUS_NORMAL;
+        this.registeredAt = "";
         this.notes = "";
         this.tags = new ArrayList<>();
         this.customFields = new ArrayList<>();
@@ -61,7 +76,7 @@ public final class VaultRecord {
         if (username != null && !username.trim().isEmpty()) {
             return username.trim();
         }
-        return "未命名记录";
+        return "未命名主题";
     }
 
     /** 列表第二行：App / 网站。 */
@@ -117,12 +132,18 @@ public final class VaultRecord {
         r.website = website;
         r.username = username;
         r.password = password;
+        r.secret = secret;
         r.phone = phone;
         r.email = email;
         r.recoveryEmail = recoveryEmail;
         r.recoveryPhone = recoveryPhone;
         r.securityQuestion = securityQuestion;
         r.securityAnswer = securityAnswer;
+        r.twoFactor = twoFactor;
+        r.twoFactorSecret = twoFactorSecret;
+        r.twoFactorRecovery = twoFactorRecovery;
+        r.status = status;
+        r.registeredAt = registeredAt;
         r.notes = notes;
         r.tags = new ArrayList<>(tags);
         r.customFields = new ArrayList<>();

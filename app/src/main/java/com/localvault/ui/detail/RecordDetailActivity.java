@@ -65,12 +65,18 @@ public class RecordDetailActivity extends BaseActivity {
         addField(getString(R.string.website), record.website, TYPE_LINK);
         addField(getString(R.string.username), record.username, TYPE_COPY);
         addField(getString(R.string.password), record.password, TYPE_SECRET);
+        addField(getString(R.string.secret_key), record.secret, TYPE_SECRET);
         addField(getString(R.string.phone), record.phone, TYPE_COPY);
         addField(getString(R.string.email), record.email, TYPE_COPY);
         addField(getString(R.string.recovery_email), record.recoveryEmail, TYPE_COPY);
         addField(getString(R.string.recovery_phone), record.recoveryPhone, TYPE_COPY);
+        addField(getString(R.string.two_factor), record.twoFactor, TYPE_COPY);
+        addField(getString(R.string.two_factor_secret), record.twoFactorSecret, TYPE_SECRET);
+        addField(getString(R.string.two_factor_recovery), record.twoFactorRecovery, TYPE_SECRET);
         addField(getString(R.string.security_question), record.securityQuestion, TYPE_COPY);
         addField(getString(R.string.security_answer), record.securityAnswer, TYPE_SECRET);
+        addField(getString(R.string.registered_at), record.registeredAt, TYPE_COPY);
+        addField(getString(R.string.status), statusText(record.status), TYPE_PLAIN);
         addField(getString(R.string.notes), record.notes, TYPE_COPY);
         addField(getString(R.string.tags), record.tagsJoined(), TYPE_COPY);
 
@@ -91,6 +97,11 @@ public class RecordDetailActivity extends BaseActivity {
         addSection(getString(R.string.created_at) + " · " + getString(R.string.updated_at));
         addField(getString(R.string.created_at), UiUtil.formatTime(record.createdAt), TYPE_PLAIN);
         addField(getString(R.string.updated_at), UiUtil.formatTime(record.updatedAt), TYPE_PLAIN);
+    }
+
+    private String statusText(String status) {
+        return VaultRecord.STATUS_DELETED.equals(status)
+                ? getString(R.string.status_deleted) : getString(R.string.status_normal);
     }
 
     private void addSection(String title) {

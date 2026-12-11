@@ -11,7 +11,7 @@
 | Gradle | 8.14.5 |
 | Android Gradle Plugin | 8.7.3 |
 | compileSdk / targetSdk / minSdk | 35 / 34 / 24 |
-| 测试设备 | Android 模拟器 Android 16（API 36），`sdk_gphone64_x86_64` |
+| 测试设备 | 优先使用已连接真机；检测不到真机时才使用模拟器。自动化跑在 Android 模拟器 Android 16（API 36，`sdk_gphone64_x86_64`）；另在真机 22041211AC（Android 14）与旧真机 Android 7.1（API 25）上做了安装与部分用例验证 |
 | 构建类型 | Debug（测试）、Release（安装/体积验证） |
 
 ## 2. 执行命令与结果
@@ -19,7 +19,7 @@
 | 命令 | 结果 |
 |---|---|
 | `.\gradlew.bat testDebugUnitTest` | **44 项通过，0 失败** |
-| `.\gradlew.bat connectedDebugAndroidTest` | **9 项通过，0 失败**（API 36 模拟器） |
+| `.\gradlew.bat connectedDebugAndroidTest` | **12 项通过，0 失败**（API 36 模拟器） |
 | `.\gradlew.bat lintDebug` | **0 error**（旧 targetSdk 等 warning 已知） |
 | `.\gradlew.bat assembleDebug` | 成功 |
 | `.\gradlew.bat assembleRelease` | 成功（R8 + 资源压缩） |
@@ -33,10 +33,10 @@
 | `VaultKeyManagerTest` | 5 | 创建/解锁；错误密码；篡改包装 DEK；修改主密码保留 DEK；DEK 校验值拒绝错误密钥 |
 | `BytesTest` | 4 | Base64 全长度往返；与 JDK 结果一致；非法输入；清零与常量时间比较 |
 | `SearchManagerTest` | 13 | 空查询；大小写；中文；多关键词 AND；手机号分隔/部分匹配；邮箱/辅助邮箱；网址；备注；标签；自定义字段；**主密码不匹配**；**密码类自定义字段不匹配**；全角归一化；更新/删除索引一致性 |
-| `ExportImportTest` | 8 | TXT 明文往返；TXT 加密往返 + 错误密码；JSON 加密往返；密文篡改记录被拒；字段互换被 AAD 拒绝；高版本拒绝；非法行不影响其他记录；无密码拒绝加密导出 |
+| `ExportImportTest` | 8 | TXT 明文往返；TXT 加密往返 + 错误密码；JSON 加密往返；密钥/两步验证/状态/注册时间等新字段往返；密文篡改记录被拒；字段互换被 AAD 拒绝；高版本拒绝；非法行不影响其他记录；无密码拒绝加密导出 |
 | `ImportPlannerTest` | 6 | 邮箱/手机号(+86)/名称+网站/名称+用户名重复检测；ID 冲突重新生成；跳过；覆盖保留 ID；合并保留旧值与并集；逐条决策 |
 
-## 4. 设备端测试（9 项，模拟器 API 36）
+## 4. 设备端测试（12 项，模拟器 API 36）
 
 | 测试类 / 用例 | 覆盖内容 |
 |---|---|
@@ -46,6 +46,9 @@
 | `VaultRepositoryTest.tamperedRecordIsDetectedButOthersSurvive` | 篡改一条密文后仅该条损坏，其他记录正常，完整性检查报告 1 条 |
 | `VaultRepositoryTest.importTransactionSavesAllRecords` | 50 条批量导入单事务写入、搜索可命中 |
 | `UiFlowTest.createVaultAddRecordSearchAndNeverRevealPassword` | 真实 UI 流程：创建密码库 → 新增记录 → 列表显示 → 搜索命中 → 密码搜索无结果 → 详情页密码默认隐藏 |
+| `UiFlowTest.newRecordFieldsAreEditableAndDisplayed` | 新字段 UI 流程：APP/网站作为普通输入框、密钥、两步验证器/密钥/恢复密钥、注册时间、状态改为已删除、密码 `-` 显示红字并阻止保存、详情页展示与密钥隐藏、主密码校验 |
+| `UiFlowTest.masterPasswordAllowsFourCharactersAndRejectsInvalidChars` | 主密码最小 4 位可创建；3 位提示“至少 4 位”；含 `-` 显示红字提示 |
+| `UiFlowTest.biometricKeyCreationWorks` | Keystore 指纹密钥可创建并初始化 Cipher（无指纹硬件/未录入时跳过） |
 | `LayoutSmokeTest.settingsPageLoads` | 设置页加载 |
 | `LayoutSmokeTest.exportPolicyPageLoads` | 导出字段策略页加载 |
 | `LayoutSmokeTest.importExportPageLoads` | 导入导出页加载 |
@@ -73,12 +76,14 @@
 
 以下项目**没有**在本次环境中验证，不应视为已通过：
 
-1. **Android 7（API 24）真机或模拟器**：环境只有 API 36 镜像。代码层面已避开
-   高版本 API（无 `java.util.Base64`、无 `PBKDF2WithHmacSHA256` 依赖），但仍需
-   在 Android 7 真机回归。
+1. **Android 7 真机全流程**：已在 Android 7.1（API 25）真机实测 KDF 耗时、
+   创建/解锁与 `UiFlowTest` 4 项用例；未覆盖该机型上的指纹交互、SAF 导入导出
+   与全量 UI 回归。
 2. **Android 8/10/11/13/14 多版本矩阵**：同上。
-3. **指纹硬件流程**：模拟器未设置安全锁屏/录入指纹，未实际走通 Keystore
-   auth-per-use 的启用、解锁、失效回退；仅验证了相关类可编译、页面可加载。
+3. **指纹硬件流程**：已在 API 36 模拟器录入指纹并完整走通启用流程
+   （点击启用 → 系统指纹 → 状态“已启用”，无需输入主密码）；真机 Android 7.1 的
+   Keystore 密钥创建与 Cipher 初始化已实测通过；新真机 Android 14 仅完成安装与
+   创建密码库，完整指纹交互仍需人工回归。
 4. **SAF 交互式导入导出**：系统文件选择器无法在自动化测试中稳定操作；
    导出/导入核心逻辑由 44 项 JVM 测试覆盖，但未做端到端文件选择验证。
 5. **深色主题视觉检查**、多语言、超大记录集（数万条）性能压测。
@@ -90,4 +95,31 @@
 - 加密核心、数据库加密、搜索、导入导出逻辑均有自动化测试覆盖。
 - 设备端验证了“数据库中无明文”“错误密码无法解锁”“篡改可检测”“密码不参与
   搜索”等关键验收点。
-- 发布前仍需补充 Android 7 真机与指纹硬件回归，这是当前最大的验证缺口。
+- 发布前仍需补充真机指纹启用/解锁的人工回归；旧真机（API 25）主密码派生约 11 秒，
+  低端设备体验需重点关注。
+
+## 9. 增量验证（字段扩展、应用改名、主密码规则与生成器调整）
+
+本次修改后重新执行的验证：
+
+| 命令 | 结果 |
+|---|---|
+| `.\gradlew.bat testDebugUnitTest` | 通过（44 项；`ExportImportTest` 包含密钥、两步验证器密钥、状态、注册时间等新字段的往返断言） |
+| `.\gradlew.bat lintDebug` | **0 error**（仅既有 targetSdk warning） |
+| `.\gradlew.bat assembleDebug` | 成功 |
+| `.\gradlew.bat connectedDebugAndroidTest` | **12 项通过**（API 36 模拟器，含指纹 Keystore 与新增字段 UI 用例）；另在真机 Android 7.1（API 25）上通过 `am instrument` 执行 `UiFlowTest` 4 项均通过 |
+
+模拟器上额外人工验证：
+
+- 解锁页、主界面标题与关于页均显示 `LocalVault`。
+- 主密码 3 位时输入框下方显示“主密码至少需要 4 个字符”；4 位 `Ab12` 可成功创建。
+- 密码包含 `-` 时输入框下方显示红色字符集提示，保存被阻止。
+- 设置页关闭防截屏后显示红色“当前应用允许截屏，请注意安全风险”；开启时截屏返回黑屏。
+- 编辑页中 APP / 网站已改为普通输入框，无勾选框；主题、密钥、两步验证、注册时间、
+  状态、备注等布局正常。
+- 密码生成器默认 20 位，记住上次选择；“推荐 20”按钮可将长度恢复为 20。
+- 点击启用指纹后直接拉起系统指纹认证，无需输入主密码；
+  模拟器（已录入指纹）实测最终状态变为“已启用”。
+- 旧真机 KDF 实测：PBKDF2-HMAC-SHA256 600,000 次约 **11.3 秒/次**
+  （创建 11.4s、验证 11.3s），这是创建密码库慢与“点确认像没反应”的原因。
+- 未覆盖：真机系统指纹弹窗的人工回归、SAF 文件选择器的导出/导入端到端流程。

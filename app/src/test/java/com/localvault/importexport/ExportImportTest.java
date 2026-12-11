@@ -34,9 +34,14 @@ public class ExportImportTest {
         google.website = "https://google.com";
         google.username = "user@gmail.com";
         google.password = "S3cretP@ss!中文";
+        google.secret = "任意格式 key/中文 原样保留";
         google.phone = "138 0000 1234";
         google.email = "user@gmail.com";
         google.recoveryEmail = "backup@example.com";
+        google.twoFactor = "Google Authenticator";
+        google.twoFactorSecret = "JBSWY3DPEHPK3PXP";
+        google.twoFactorRecovery = "1111-2222-3333";
+        google.registeredAt = "2020-05-01";
         google.notes = "第一行备注\n第二行 \"quoted\" 备注";
         google.tags = new ArrayList<>(Arrays.asList("工作", "重要"));
         CustomField field = new CustomField("密保提示", "母亲的生日", CustomField.TYPE_TEXT);
@@ -47,6 +52,7 @@ public class ExportImportTest {
         simple.name = "GitHub";
         simple.username = "dev";
         simple.password = "abc123";
+        simple.status = VaultRecord.STATUS_DELETED;
         records.add(simple);
     }
 
@@ -69,6 +75,13 @@ public class ExportImportTest {
         assertEquals(records.get(0).id, first.id);
         assertEquals("Google 账号", first.name);
         assertEquals("S3cretP@ss!中文", first.password);
+        assertEquals("任意格式 key/中文 原样保留", first.secret);
+        assertEquals("Google Authenticator", first.twoFactor);
+        assertEquals("JBSWY3DPEHPK3PXP", first.twoFactorSecret);
+        assertEquals("1111-2222-3333", first.twoFactorRecovery);
+        assertEquals("2020-05-01", first.registeredAt);
+        assertEquals(VaultRecord.STATUS_NORMAL, first.status);
+        assertEquals(VaultRecord.STATUS_DELETED, parsed.records.get(1).status);
         assertEquals("第一行备注\n第二行 \"quoted\" 备注", first.notes);
         assertEquals(2, first.tags.size());
         assertEquals("母亲的生日", first.customFields.get(0).value);

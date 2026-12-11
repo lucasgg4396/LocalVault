@@ -30,14 +30,19 @@
   AAD 为 `vault-export-check-v1`，用于提前校验备份密码。
 - 导入时若缺少元数据但存在加密信封，则拒绝导入。
 - 无加密字段的明文文件也写元数据行，便于版本识别。
+- 应用内导出时，若备份密码留空，会提示并校验主登录密码，以主密码作为备份密码；
+  文件格式不变，仍使用独立随机盐的 PBKDF2 元数据。
 
 ## 2. 记录行
 
 ```json
 {"id":"uuid","name":"Google","app":"Google","website":"https://google.com",
- "username":"user@gmail.com","password":"123456","phone":"13800000000",
- "email":"user@gmail.com","recoveryEmail":"backup@gmail.com",
- "recoveryPhone":"","securityQuestion":"","securityAnswer":"",
+ "username":"user@gmail.com","password":"123456","secret":"任意格式密钥",
+ "phone":"13800000000","email":"user@gmail.com","recoveryEmail":"backup@gmail.com",
+ "recoveryPhone":"","twoFactor":"Google Authenticator",
+ "twoFactorSecret":"JBSWY3DPEHPK3PXP","twoFactorRecovery":"1111-2222-3333",
+ "status":"normal","registeredAt":"2020-05-01",
+ "securityQuestion":"","securityAnswer":"",
  "notes":"主账号","tags":["工作","重要"],
  "customFields":[{"id":"cf-uuid","name":"工单号","type":"text","value":"OPS-1"}],
  "createdAt":1796900000000,"updatedAt":1796900000000}
@@ -48,24 +53,34 @@
 | 字段 | 类型 | 说明 | 默认导出加密 |
 |---|---|---|---|
 | `id` | string | 记录 UUID；缺失时导入生成 | 否 |
-| `name` | string | 名称 | 否 |
+| `name` | string | 主题，用于概括用途或场景，允许重复 | 否 |
 | `category` | string | 分类 | 否 |
-| `app` | string | 应用名 | 否 |
-| `website` | string | 网站 | 否 |
-| `username` | string | 用户名 | 否 |
+| `app` | string | APP 名称（仅当条目标记为 APP 密码时填写） | 否 |
+| `website` | string | 网站 URL（仅当条目标记为网站密码时填写） | 否 |
+| `username` | string | 登录名（用户名或邮箱） | 否 |
 | `password` | string | 密码 | **是** |
-| `phone` | string | 手机号，可多值（逗号/换行） | **是** |
+| `secret` | string | 密钥，任意格式原样保留 | **是** |
+| `phone` | string | 关联手机号，可多值（逗号/换行） | **是** |
 | `email` | string | 邮箱，可多值 | **是** |
 | `recoveryEmail` | string | 辅助邮箱 | **是** |
-| `recoveryPhone` | string | 辅助手机号 | **是** |
-| `securityQuestion` | string | 安全问题 | **是** |
-| `securityAnswer` | string | 安全问题答案 | **是** |
+| `recoveryPhone` | string | 辅助手机号（兼容保留字段） | **是** |
+| `twoFactor` | string | 两步验证器名称 | **是** |
+| `twoFactorSecret` | string | 两步验证器密钥 | **是** |
+| `twoFactorRecovery` | string | 两步验证器恢复密钥 | **是** |
+| `status` | string | `normal`（默认）或 `deleted` | 否 |
+| `registeredAt` | string | 账号注册时间，纯文本 | 否 |
+| `securityQuestion` | string | 安全问题（兼容保留字段） | **是** |
+| `securityAnswer` | string | 安全问题答案（兼容保留字段） | **是** |
 | `notes` | string | 备注（可多行，用 `\n`） | **是** |
 | `tags` | array 或加密信封 | 标签数组 | 否 |
 | `customFields` | array | 自定义字段 | 按字段设置 |
 | `createdAt` / `updatedAt` | number | 毫秒时间戳 | 否 |
 
-空字段可以省略。`customFields` 元素：
+空字段可以省略。为兼容旧版文件，`recoveryPhone`、`securityQuestion`、
+`securityAnswer`、`tags` 仍可导入导出，但不再作为新表单的必填项。
+`status` 缺省时按 `normal` 处理。
+
+`customFields` 元素：
 
 ```json
 {"id":"cf-uuid","name":"字段名","type":"text","value":"值"}

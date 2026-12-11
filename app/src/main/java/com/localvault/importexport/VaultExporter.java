@@ -32,8 +32,9 @@ public final class VaultExporter {
     }
 
     private static final String[] STRING_FIELDS = {
-            "name", "category", "app", "website", "username", "password", "phone", "email",
-            "recoveryEmail", "recoveryPhone", "securityQuestion", "securityAnswer", "notes"
+            "name", "category", "app", "website", "username", "password", "secret", "phone",
+            "email", "recoveryEmail", "recoveryPhone", "securityQuestion", "securityAnswer",
+            "twoFactor", "twoFactorSecret", "twoFactorRecovery", "status", "registeredAt", "notes"
     };
 
     private VaultExporter() {
@@ -205,6 +206,8 @@ public final class VaultExporter {
                 return r.username;
             case "password":
                 return r.password;
+            case "secret":
+                return r.secret;
             case "phone":
                 return r.phone;
             case "email":
@@ -217,6 +220,16 @@ public final class VaultExporter {
                 return r.securityQuestion;
             case "securityAnswer":
                 return r.securityAnswer;
+            case "twoFactor":
+                return r.twoFactor;
+            case "twoFactorSecret":
+                return r.twoFactorSecret;
+            case "twoFactorRecovery":
+                return r.twoFactorRecovery;
+            case "status":
+                return r.status;
+            case "registeredAt":
+                return r.registeredAt;
             case "notes":
                 return r.notes;
             default:

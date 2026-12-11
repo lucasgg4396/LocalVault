@@ -16,20 +16,27 @@ public final class FieldPolicy {
     public static final String F_WEBSITE = "website";
     public static final String F_USERNAME = "username";
     public static final String F_PASSWORD = "password";
+    public static final String F_SECRET = "secret";
     public static final String F_PHONE = "phone";
     public static final String F_EMAIL = "email";
     public static final String F_RECOVERY_EMAIL = "recoveryEmail";
     public static final String F_RECOVERY_PHONE = "recoveryPhone";
     public static final String F_SECURITY_QUESTION = "securityQuestion";
     public static final String F_SECURITY_ANSWER = "securityAnswer";
+    public static final String F_TWO_FACTOR = "twoFactor";
+    public static final String F_TWO_FACTOR_SECRET = "twoFactorSecret";
+    public static final String F_TWO_FACTOR_RECOVERY = "twoFactorRecovery";
+    public static final String F_STATUS = "status";
+    public static final String F_REGISTERED_AT = "registeredAt";
     public static final String F_NOTES = "notes";
     public static final String F_TAGS = "tags";
 
     /** 展示顺序。 */
     public static final String[] ALL_FIELDS = {
-            F_NAME, F_APP, F_WEBSITE, F_USERNAME, F_PASSWORD, F_PHONE, F_EMAIL,
+            F_NAME, F_APP, F_WEBSITE, F_USERNAME, F_PASSWORD, F_SECRET, F_PHONE, F_EMAIL,
             F_RECOVERY_EMAIL, F_RECOVERY_PHONE, F_SECURITY_QUESTION, F_SECURITY_ANSWER,
-            F_NOTES, F_TAGS
+            F_TWO_FACTOR, F_TWO_FACTOR_SECRET, F_TWO_FACTOR_RECOVERY, F_STATUS,
+            F_REGISTERED_AT, F_NOTES, F_TAGS
     };
 
     private final Map<String, Boolean> encrypted = new LinkedHashMap<>();
@@ -41,12 +48,18 @@ public final class FieldPolicy {
         p.setEncrypted(F_WEBSITE, false);
         p.setEncrypted(F_USERNAME, false);
         p.setEncrypted(F_PASSWORD, true);
+        p.setEncrypted(F_SECRET, true);
         p.setEncrypted(F_PHONE, true);
         p.setEncrypted(F_EMAIL, true);
         p.setEncrypted(F_RECOVERY_EMAIL, true);
         p.setEncrypted(F_RECOVERY_PHONE, true);
         p.setEncrypted(F_SECURITY_QUESTION, true);
         p.setEncrypted(F_SECURITY_ANSWER, true);
+        p.setEncrypted(F_TWO_FACTOR, true);
+        p.setEncrypted(F_TWO_FACTOR_SECRET, true);
+        p.setEncrypted(F_TWO_FACTOR_RECOVERY, true);
+        p.setEncrypted(F_STATUS, false);
+        p.setEncrypted(F_REGISTERED_AT, false);
         p.setEncrypted(F_NOTES, true);
         p.setEncrypted(F_TAGS, false);
         return p;

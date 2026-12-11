@@ -47,6 +47,8 @@ public class ExportPolicyActivity extends BaseActivity {
                 return R.string.username;
             case FieldPolicy.F_PASSWORD:
                 return R.string.password;
+            case FieldPolicy.F_SECRET:
+                return R.string.secret_key;
             case FieldPolicy.F_PHONE:
                 return R.string.phone;
             case FieldPolicy.F_EMAIL:
@@ -59,6 +61,16 @@ public class ExportPolicyActivity extends BaseActivity {
                 return R.string.security_question;
             case FieldPolicy.F_SECURITY_ANSWER:
                 return R.string.security_answer;
+            case FieldPolicy.F_TWO_FACTOR:
+                return R.string.two_factor;
+            case FieldPolicy.F_TWO_FACTOR_SECRET:
+                return R.string.two_factor_secret;
+            case FieldPolicy.F_TWO_FACTOR_RECOVERY:
+                return R.string.two_factor_recovery;
+            case FieldPolicy.F_STATUS:
+                return R.string.status;
+            case FieldPolicy.F_REGISTERED_AT:
+                return R.string.registered_at;
             case FieldPolicy.F_NOTES:
                 return R.string.notes;
             case FieldPolicy.F_TAGS:

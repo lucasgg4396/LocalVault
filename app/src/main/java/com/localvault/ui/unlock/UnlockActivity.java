@@ -4,7 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Editable;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
@@ -31,6 +33,7 @@ public class UnlockActivity extends BaseActivity {
 
     private EditText passwordInput;
     private EditText confirmInput;
+    private TextView passwordError;
     private Button primaryButton;
     private Button biometricButton;
     private ProgressBar progress;
@@ -46,6 +49,7 @@ public class UnlockActivity extends BaseActivity {
     private boolean createMode;
     private boolean busy;
     private int failedAttempts;
+    private boolean biometricInProgress;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,6 +68,7 @@ public class UnlockActivity extends BaseActivity {
 
         passwordInput = findViewById(R.id.password_input);
         confirmInput = findViewById(R.id.confirm_input);
+        passwordError = findViewById(R.id.password_error);
         primaryButton = findViewById(R.id.primary_button);
         biometricButton = findViewById(R.id.biometric_button);
         progress = findViewById(R.id.progress);
@@ -95,6 +100,21 @@ public class UnlockActivity extends BaseActivity {
             }
         });
 
+        passwordInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                refreshPasswordError();
+            }
+        });
+
         biometricButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -118,6 +138,10 @@ public class UnlockActivity extends BaseActivity {
                     && biometricKeyManager.isBiometricAvailable()
                     && biometricKeyManager.hasWrapping();
             biometricButton.setVisibility(show ? View.VISIBLE : View.GONE);
+            // 已开启指纹时，打开或回到应用默认直接发起指纹解锁
+            if (show && !biometricInProgress) {
+                unlockWithBiometric();
+            }
         }
     }
 
@@ -136,11 +160,36 @@ public class UnlockActivity extends BaseActivity {
         confirmInput.setEnabled(!value);
     }
 
+    /** 返回 0 表示合法，否则返回错误文案资源。 */
+    private int passwordFormatError(String password) {
+        return UiUtil.passwordFormatError(password, 4);
+    }
+
+    private void refreshPasswordError() {
+        String password = passwordInput.getText().toString();
+        if (password.isEmpty()) {
+            passwordError.setVisibility(View.GONE);
+            return;
+        }
+        showPasswordError(passwordFormatError(password));
+    }
+
+    private void showPasswordError(int messageRes) {
+        if (messageRes == 0) {
+            passwordError.setVisibility(View.GONE);
+        } else {
+            passwordError.setText(messageRes);
+            passwordError.setVisibility(View.VISIBLE);
+        }
+    }
+
     private void createVault() {
         String password = passwordInput.getText().toString();
         String confirm = confirmInput.getText().toString();
-        if (password.length() < 8) {
-            UiUtil.toast(this, R.string.password_too_short);
+        int error = passwordFormatError(password);
+        if (error != 0) {
+            showPasswordError(error);
+            passwordInput.requestFocus();
             return;
         }
         if (!password.equals(confirm)) {
@@ -233,6 +282,7 @@ public class UnlockActivity extends BaseActivity {
             return;
         }
         setBusy(true);
+        biometricInProgress = true;
         unlocker.authenticate(cipher, getString(R.string.unlock_title),
                 getString(R.string.unlock_with_fingerprint), new BiometricUnlocker.Callback() {
                     @Override
@@ -242,6 +292,7 @@ public class UnlockActivity extends BaseActivity {
 
                     @Override
                     public void onCancel(String message) {
+                        biometricInProgress = false;
                         setBusy(false);
                     }
 
@@ -275,6 +326,7 @@ public class UnlockActivity extends BaseActivity {
                     if (invalidated) {
                         disableBiometric();
                     }
+                    biometricInProgress = false;
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {

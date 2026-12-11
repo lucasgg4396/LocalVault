@@ -13,6 +13,7 @@ public final class Settings {
     public static final String KEY_SCREENSHOT_PROTECTION = "screenshot_protection";
     public static final String KEY_BIOMETRIC_ENABLED = "biometric_enabled";
     public static final String KEY_FIELD_POLICY = "field_policy";
+    public static final String KEY_GENERATOR_LENGTH = "generator_length";
 
     /** 立即锁定（切到后台即锁）。 */
     public static final int AUTO_LOCK_IMMEDIATE = 0;
@@ -21,6 +22,7 @@ public final class Settings {
 
     private static final int DEFAULT_AUTO_LOCK = 60;
     private static final int DEFAULT_CLIPBOARD = 30;
+    private static final int DEFAULT_GENERATOR_LENGTH = 20;
 
     private final SharedPreferences prefs;
 
@@ -66,5 +68,14 @@ public final class Settings {
 
     public void setFieldPolicy(FieldPolicy policy) {
         prefs.edit().putString(KEY_FIELD_POLICY, policy.toJson()).apply();
+    }
+
+    /** 密码生成器上次使用的长度。 */
+    public int getGeneratorLength() {
+        return prefs.getInt(KEY_GENERATOR_LENGTH, DEFAULT_GENERATOR_LENGTH);
+    }
+
+    public void setGeneratorLength(int length) {
+        prefs.edit().putInt(KEY_GENERATOR_LENGTH, length).apply();
     }
 }

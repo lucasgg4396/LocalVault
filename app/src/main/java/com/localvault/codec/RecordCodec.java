@@ -23,12 +23,18 @@ public final class RecordCodec {
     public static final String K_WEBSITE = "website";
     public static final String K_USERNAME = "username";
     public static final String K_PASSWORD = "password";
+    public static final String K_SECRET = "secret";
     public static final String K_PHONE = "phone";
     public static final String K_EMAIL = "email";
     public static final String K_RECOVERY_EMAIL = "recoveryEmail";
     public static final String K_RECOVERY_PHONE = "recoveryPhone";
     public static final String K_SECURITY_QUESTION = "securityQuestion";
     public static final String K_SECURITY_ANSWER = "securityAnswer";
+    public static final String K_TWO_FACTOR = "twoFactor";
+    public static final String K_TWO_FACTOR_SECRET = "twoFactorSecret";
+    public static final String K_TWO_FACTOR_RECOVERY = "twoFactorRecovery";
+    public static final String K_STATUS = "status";
+    public static final String K_REGISTERED_AT = "registeredAt";
     public static final String K_NOTES = "notes";
     public static final String K_TAGS = "tags";
     public static final String K_CUSTOM_FIELDS = "customFields";
@@ -51,12 +57,20 @@ public final class RecordCodec {
         putIfNotEmpty(o, K_WEBSITE, r.website);
         putIfNotEmpty(o, K_USERNAME, r.username);
         putIfNotEmpty(o, K_PASSWORD, r.password);
+        putIfNotEmpty(o, K_SECRET, r.secret);
         putIfNotEmpty(o, K_PHONE, r.phone);
         putIfNotEmpty(o, K_EMAIL, r.email);
         putIfNotEmpty(o, K_RECOVERY_EMAIL, r.recoveryEmail);
         putIfNotEmpty(o, K_RECOVERY_PHONE, r.recoveryPhone);
         putIfNotEmpty(o, K_SECURITY_QUESTION, r.securityQuestion);
         putIfNotEmpty(o, K_SECURITY_ANSWER, r.securityAnswer);
+        putIfNotEmpty(o, K_TWO_FACTOR, r.twoFactor);
+        putIfNotEmpty(o, K_TWO_FACTOR_SECRET, r.twoFactorSecret);
+        putIfNotEmpty(o, K_TWO_FACTOR_RECOVERY, r.twoFactorRecovery);
+        if (r.status != null && !r.status.isEmpty() && !VaultRecord.STATUS_NORMAL.equals(r.status)) {
+            o.put(K_STATUS, r.status);
+        }
+        putIfNotEmpty(o, K_REGISTERED_AT, r.registeredAt);
         putIfNotEmpty(o, K_NOTES, r.notes);
         if (r.tags != null && !r.tags.isEmpty()) {
             JSONArray tags = new JSONArray();
@@ -101,12 +115,20 @@ public final class RecordCodec {
         r.website = o.optString(K_WEBSITE, "");
         r.username = o.optString(K_USERNAME, "");
         r.password = o.optString(K_PASSWORD, "");
+        r.secret = o.optString(K_SECRET, "");
         r.phone = o.optString(K_PHONE, "");
         r.email = o.optString(K_EMAIL, "");
         r.recoveryEmail = o.optString(K_RECOVERY_EMAIL, "");
         r.recoveryPhone = o.optString(K_RECOVERY_PHONE, "");
         r.securityQuestion = o.optString(K_SECURITY_QUESTION, "");
         r.securityAnswer = o.optString(K_SECURITY_ANSWER, "");
+        r.twoFactor = o.optString(K_TWO_FACTOR, "");
+        r.twoFactorSecret = o.optString(K_TWO_FACTOR_SECRET, "");
+        r.twoFactorRecovery = o.optString(K_TWO_FACTOR_RECOVERY, "");
+        String status = o.optString(K_STATUS, VaultRecord.STATUS_NORMAL);
+        r.status = VaultRecord.STATUS_DELETED.equals(status)
+                ? VaultRecord.STATUS_DELETED : VaultRecord.STATUS_NORMAL;
+        r.registeredAt = o.optString(K_REGISTERED_AT, "");
         r.notes = o.optString(K_NOTES, "");
         r.tags = parseTags(o.opt(K_TAGS));
         r.customFields = parseCustomFields(o.optJSONArray(K_CUSTOM_FIELDS));

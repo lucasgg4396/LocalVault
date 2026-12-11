@@ -147,12 +147,18 @@ public final class ImportPlanner {
         m.website = prefer(target.website, incoming.website);
         m.username = prefer(target.username, incoming.username);
         m.password = prefer(target.password, incoming.password);
+        m.secret = prefer(target.secret, incoming.secret);
         m.phone = prefer(target.phone, incoming.phone);
         m.email = prefer(target.email, incoming.email);
         m.recoveryEmail = prefer(target.recoveryEmail, incoming.recoveryEmail);
         m.recoveryPhone = prefer(target.recoveryPhone, incoming.recoveryPhone);
         m.securityQuestion = prefer(target.securityQuestion, incoming.securityQuestion);
         m.securityAnswer = prefer(target.securityAnswer, incoming.securityAnswer);
+        m.twoFactor = prefer(target.twoFactor, incoming.twoFactor);
+        m.twoFactorSecret = prefer(target.twoFactorSecret, incoming.twoFactorSecret);
+        m.twoFactorRecovery = prefer(target.twoFactorRecovery, incoming.twoFactorRecovery);
+        m.status = prefer(target.status, incoming.status);
+        m.registeredAt = prefer(target.registeredAt, incoming.registeredAt);
         m.notes = prefer(target.notes, incoming.notes);
         Set<String> tags = new HashSet<>(m.tags);
         for (String tag : incoming.tags) {

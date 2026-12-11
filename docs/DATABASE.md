@@ -64,8 +64,9 @@ CREATE INDEX idx_records_updated ON records(updated_at DESC);
 | `nonce` | 12 字节随机 nonce |
 | `created_at` / `updated_at` | 时间戳，仅用于排序 |
 
-`payload` 包含全部业务字段：名称、分类、App、网站、用户名、密码、手机号、
-邮箱、辅助邮箱/手机号、安全问题/答案、备注、标签、自定义字段。
+`payload` 包含全部业务字段：主题、分类、APP、网站、登录名、密码、密钥、
+关联手机号、邮箱、辅助邮箱/手机号、两步验证器/密钥/恢复密钥、账号注册时间、
+状态、安全问题/答案、备注、标签、自定义字段。
 分类与标签也在密文中，因此无法按分类做 SQL 查询，全部筛选在内存完成。
 
 ## 3. 加密与 AAD
@@ -96,6 +97,8 @@ PRAGMA journal_mode=DELETE;   -- 使用回滚日志，避免 WAL 长期保留旧
 - `onCreate` 创建 v1 结构。
 - `onUpgrade` 预留按 `oldVersion` 逐级迁移的入口。
 - 记录内部 JSON 通过 `RecordCodec` 增删可选字段，不需要改表结构。
+- `status`、`registeredAt`、`secret`、`twoFactor*` 等新字段均为 JSON 可选字段，
+  旧记录缺失时按空值或 `status=normal` 处理，无需数据库迁移。
 - 破坏性变更必须提升 `DB_VERSION` 并编写迁移代码，不允许静默清库。
 
 ## 6. 完整性验证
