@@ -11,13 +11,9 @@
 体积优化没有牺牲加密强度：AES-256-GCM、PBKDF2-HMAC-SHA256 600000 次、
 Keystore 指纹密钥均完整保留。
 
-Release APK SHA-256：
-
-```
-ADE45DD1B67DE49F6CF77A517EF7DCD071F7F90238E70B2D904F22FDD3CED3A0
-```
-
-> 该 APK 使用 debug 签名，仅用于本地验证；正式发布请重新签名，哈希会变化。
+> 体积数据来自本地 R8 构建实测（未签名 APK）。正式发布的签名 APK 因包含签名
+> 文件会略有增大，其 SHA-256 以各 [Releases](../../releases/latest) 附件
+> `localvault-<版本>.apk.sha256` 为准。
 
 ## 2. Release APK 组成
 

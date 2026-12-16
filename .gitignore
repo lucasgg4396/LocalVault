@@ -11,5 +11,11 @@ captures/
 *.aab
 *.keystore
 *.jks
+*.keystore.base64
+*.jks.base64
+*.b64
+.screenshots/
+__pycache__/
+*.py[cod]
 PROMPT.md
 PLAN.md

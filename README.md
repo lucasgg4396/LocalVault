@@ -3,6 +3,8 @@
 一个完全离线、开源、可审计的 Android 原生密码管理器。类似 Aegis 的加密密码库，
 但管理的是账号、密码、手机号、邮箱、辅助邮箱、网站、备注与自定义字段。
 
+**[⬇ 下载 APK](../../releases/latest)** · [安全设计摘要](#安全设计摘要) · [从源码构建](#快速开始) · [参与贡献](CONTRIBUTING.md) · [安全政策](SECURITY.md)
+
 - 语言：Java（无 Kotlin）
 - UI：Android 原生 View + XML
 - 数据库：原生 `SQLiteDatabase`
@@ -45,21 +47,42 @@
 构建：
 
 ```powershell
-.\gradlew.bat assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
-.\gradlew.bat assembleRelease      # app/build/outputs/apk/release/app-release.apk
+.\gradlew.bat assembleDebug        # app/build/outputs/apk/debug/app-debug.apk（本地真机验证用）
+.\gradlew.bat assembleRelease      # app/build/outputs/apk/release/app-release-unsigned.apk（未签名）
 ```
 
-> Release 默认使用 debug 签名，仅用于本地验证。正式分发前请在
-> `app/build.gradle` 中替换为自己的 `signingConfig`。
+> 项目不在代码中内置发布签名：本地 `assembleRelease` 产出**未签名** APK，
+> 仅用于验证构建（不能直接安装）；本地真机验证请安装 debug 包。正式分发的
+> 签名 APK 由 GitHub Actions 发布流程使用仓库密钥签名，附在
+> [Releases](../../releases/latest)。
 
-安装：
+## 下载与安装
 
-```powershell
-adb install -r app\build\outputs\apk\release\app-release.apk
+1. 从 [Releases](../../releases/latest) 下载最新版本的 `localvault-<版本>.apk`。
+2. 校验完整性（可选，建议）：
+
+   ```powershell
+   Get-FileHash .\localvault-1.0.0.apk -Algorithm SHA256
+   ```
+
+   结果应与 Release 附件 `localvault-1.0.0.apk.sha256` 中记录的哈希一致。
+3. 安装：直接打开 APK（允许"安装未知应用"），或：
+
+   ```powershell
+   adb install -r localvault-1.0.0.apk
+   ```
+
+正式 Release APK 的签名证书 SHA-256 指纹（所有发布版本保持一致）：
+
 ```
+94BBE8E756CD22630839F067D6D2CB76D79936E002A7E59ADB15E8DCF150B4A9
+```
+
+> 若此前安装过 debug 签名的测试包：正式包签名与之不同，无法覆盖升级。请先在
+> 旧版本中导出加密备份，卸载后安装正式包并导入备份。
 
 仓库根目录的 `mock-data.json` 是一份可直接导入的明文示例（JSON，8 条记录、
-全字段填充），用于快速体验列表、搜索与详情页。
+全字段填充），用于快速体验列表、搜索与详情页；内容全部为虚构占位数据。
 
 ## 测试
 
@@ -120,6 +143,9 @@ app/src/main/java/com/localvault/
 - [测试报告](docs/TEST_REPORT.md)
 - [第三方依赖与许可证](docs/DEPENDENCIES.md)
 - [APK 体积分析](docs/APK_SIZE.md)
+- [更新日志](CHANGELOG.md)
+- [参与贡献](CONTRIBUTING.md)
+- [安全政策](SECURITY.md)
 
 ## 已知限制
 
@@ -143,6 +169,36 @@ app/src/main/java/com/localvault/
 - 非空备份密码目前只要求至少 4 位，4 位密码不足以抵抗离线爆破，建议使用界面中
   的“生成”按钮产生 12 位以上随机密码。
 - SQLite 的 `secure_delete` 只能降低残留风险，不能保证闪存层物理擦除。
+
+## 发布流程（维护者）
+
+1. 更新 `app/build.gradle` 的 `versionName` / `versionCode`，在 `CHANGELOG.md`
+   顶部添加对应条目，提交说明使用 `Release x.y.z`。
+2. 创建并推送 tag：
+
+   ```powershell
+   git tag -a vx.y.z -m "Release x.y.z"
+   git push origin vx.y.z
+   ```
+
+3. 在 GitHub Actions 页面手动运行 **Prepare release draft**：填入已存在的 tag
+   与中英文 Release 说明（中文 bullet 组在前，空行分隔英文 bullet 组，各 3–5 条）。
+4. 工作流会：校验 tag 与 Gradle 版本一致、CHANGELOG 有对应条目、版本号递增 →
+   构建未签名 APK → 从仓库 Secrets 解出发布密钥，zipalign + apksigner 签名 →
+   校验包名、版本、证书指纹与 SHA-256 → 创建**草稿** Release。
+5. 在 Releases 页检查草稿内容后点击 Publish 正式发布。
+
+发布所需的仓库配置（Settings → Secrets and variables → Actions）：
+
+| 类型 | 名称 | 说明 |
+|---|---|---|
+| Secret | `SIGNING_KEYSTORE_BASE64` | 发布 keystore 文件的 Base64 内容 |
+| Secret | `SIGNING_ALIAS` | 密钥别名 |
+| Secret | `SIGNING_STORE_PASSWORD` | keystore 存储密码 |
+| Secret | `SIGNING_KEY_PASSWORD` | 密钥口令 |
+| Variable | `SIGNING_CERT_SHA256` | 发布证书 SHA-256 指纹（公开值，用于校验） |
+
+> keystore 与密码只保存在 GitHub Secrets 与本地离线备份中，绝不提交进仓库。
 
 ## 许可证
 

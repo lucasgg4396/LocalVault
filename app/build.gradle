@@ -21,8 +21,10 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // 不在此配置发布签名：本地 assembleRelease 产出 app-release-unsigned.apk（不可直接安装）；
+            // 正式签名由 GitHub Actions 发布流程完成：zipalign + apksigner + 证书指纹校验。
             // 仅用于本地验证 Release APK 可安装；正式分发前请替换为自有签名。
-            signingConfig signingConfigs.debug
+            // signingConfig signingConfigs.debug
         }
     }
 
