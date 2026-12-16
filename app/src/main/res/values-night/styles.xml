@@ -1,18 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- 深色主题：顶部状态栏 / 标题栏为深色，状态栏图标浅色；
+         语义色由 values-night/colors.xml 覆盖，保证深色下文字对比度。 -->
     <style name="AppTheme" parent="android:Theme.Material">
-        <item name="android:colorPrimary">@color/primary_dark</item>
+        <item name="android:colorPrimary">@color/primary</item>
         <item name="android:colorPrimaryDark">#0D2438</item>
         <item name="android:colorAccent">@color/accent</item>
-        <item name="android:windowBackground">#12161B</item>
+        <item name="android:windowBackground">@color/window_bg</item>
         <item name="android:statusBarColor">#0D2438</item>
-        <item name="android:actionBarTheme">@style/AppActionBar</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:actionBarStyle">@style/AppActionBar</item>
+        <item name="android:actionBarTheme">@style/AppActionBarOverlay</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
 
-    <style name="AppActionBar" parent="android:Theme.Material">
-        <item name="android:colorPrimary">@color/primary_dark</item>
+    <style name="AppActionBar" parent="android:Widget.Material.ActionBar">
+        <item name="android:background">@color/surface</item>
+        <item name="android:titleTextStyle">@style/AppActionBarTitle</item>
+    </style>
+
+    <style name="AppActionBarTitle" parent="android:TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="AppActionBarOverlay" parent="android:Theme.Material">
+        <item name="android:colorPrimary">@color/surface</item>
         <item name="android:colorPrimaryDark">#0D2438</item>
-        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
 
     <style name="FieldLabel">

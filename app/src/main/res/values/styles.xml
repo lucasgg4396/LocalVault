@@ -1,18 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="android:Theme.Material.Light.DarkActionBar">
+    <!-- 浅色主题：顶部状态栏 / 标题栏统一为浅色（surface），状态栏图标深色，
+         与浅色页面背景自然衔接，参考 Jiumi 的简洁浅色视觉。 -->
+    <style name="AppTheme" parent="android:Theme.Material.Light">
         <item name="android:colorPrimary">@color/primary</item>
-        <item name="android:colorPrimaryDark">@color/primary_dark</item>
+        <item name="android:colorPrimaryDark">@color/primary</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:windowBackground">@color/window_bg</item>
-        <item name="android:statusBarColor">@color/primary_dark</item>
-        <item name="android:actionBarTheme">@style/AppActionBar</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:actionBarStyle">@style/AppActionBar</item>
+        <item name="android:actionBarTheme">@style/AppActionBarOverlay</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
 
-    <style name="AppActionBar" parent="android:Theme.Material.Light.DarkActionBar">
-        <item name="android:colorPrimary">@color/primary</item>
-        <item name="android:colorPrimaryDark">@color/primary_dark</item>
-        <item name="android:colorAccent">@color/accent</item>
+    <style name="AppActionBar" parent="android:Widget.Material.Light.ActionBar">
+        <item name="android:background">@color/surface</item>
+        <item name="android:titleTextStyle">@style/AppActionBarTitle</item>
+    </style>
+
+    <style name="AppActionBarTitle" parent="android:TextAppearance.Material.Widget.ActionBar.Title">
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- 覆盖 ActionBar 内部（标题、返回、溢出菜单）的配色，确保浅色栏上的内容为深色。 -->
+    <style name="AppActionBarOverlay" parent="android:Theme.Material.Light">
+        <item name="android:colorPrimary">@color/surface</item>
+        <item name="android:colorPrimaryDark">@color/surface</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
     </style>
 
     <style name="FieldLabel">

@@ -98,6 +98,13 @@
     <string name="screenshot_protection">防截屏保护</string>
     <string name="screenshot_protection_summary">阻止系统截屏与最近任务预览</string>
     <string name="screenshot_protection_warning">当前应用允许截屏，请注意安全风险</string>
+    <string name="appearance">外观</string>
+    <string name="language">语言</string>
+    <string name="follow_system">跟随系统</string>
+    <string name="appearance_light">浅色</string>
+    <string name="appearance_dark">深色</string>
+    <string name="language_zh">简体中文</string>
+    <string name="language_en">English</string>
     <string name="biometric_unlock">指纹解锁</string>
     <string name="biometric_enable_prompt">点击“确定”后，请按压指纹传感器完成启用。</string>
     <string name="fingerprint_enroll_hint">请按压指纹传感器完成启用</string>

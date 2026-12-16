@@ -14,11 +14,27 @@ public final class Settings {
     public static final String KEY_BIOMETRIC_ENABLED = "biometric_enabled";
     public static final String KEY_FIELD_POLICY = "field_policy";
     public static final String KEY_GENERATOR_LENGTH = "generator_length";
+    public static final String KEY_THEME_MODE = "theme_mode";
+    public static final String KEY_LANGUAGE = "language";
 
     /** 立即锁定（切到后台即锁）。 */
     public static final int AUTO_LOCK_IMMEDIATE = 0;
     /** 不自动锁定（仍可手动锁定）。 */
     public static final int AUTO_LOCK_NEVER = -1;
+
+    /** 外观：跟随系统。 */
+    public static final int THEME_SYSTEM = 0;
+    /** 外观：浅色。 */
+    public static final int THEME_LIGHT = 1;
+    /** 外观：深色。 */
+    public static final int THEME_DARK = 2;
+
+    /** 语言：跟随系统。 */
+    public static final String LANG_SYSTEM = "system";
+    /** 语言：简体中文。 */
+    public static final String LANG_ZH = "zh";
+    /** 语言：English。 */
+    public static final String LANG_EN = "en";
 
     private static final int DEFAULT_AUTO_LOCK = 60;
     private static final int DEFAULT_CLIPBOARD = 30;
@@ -77,5 +93,23 @@ public final class Settings {
 
     public void setGeneratorLength(int length) {
         prefs.edit().putInt(KEY_GENERATOR_LENGTH, length).apply();
+    }
+
+    /** 外观主题：THEME_SYSTEM / THEME_LIGHT / THEME_DARK。 */
+    public int getThemeMode() {
+        return prefs.getInt(KEY_THEME_MODE, THEME_SYSTEM);
+    }
+
+    public void setThemeMode(int mode) {
+        prefs.edit().putInt(KEY_THEME_MODE, mode).apply();
+    }
+
+    /** 应用语言：LANG_SYSTEM / LANG_ZH / LANG_EN。 */
+    public String getLanguage() {
+        return prefs.getString(KEY_LANGUAGE, LANG_SYSTEM);
+    }
+
+    public void setLanguage(String language) {
+        prefs.edit().putString(KEY_LANGUAGE, language).apply();
     }
 }

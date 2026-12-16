@@ -35,6 +35,12 @@ public class SettingsActivity extends BaseActivity {
 
     private static final int[] AUTO_LOCK_VALUES = {0, 15, 30, 60, 300, 600, 1800, -1};
     private static final int[] CLIPBOARD_VALUES = {15, 30, 60, 120};
+    private static final int[] THEME_VALUES = {
+            Settings.THEME_SYSTEM, Settings.THEME_LIGHT, Settings.THEME_DARK
+    };
+    private static final String[] LANGUAGE_VALUES = {
+            Settings.LANG_SYSTEM, Settings.LANG_ZH, Settings.LANG_EN
+    };
 
     private VaultRepository repository;
     private Settings settings;
@@ -75,6 +81,18 @@ public class SettingsActivity extends BaseActivity {
             return;
         }
         container.removeAllViews();
+        addRow(R.string.appearance, appearanceSummary(), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showThemeDialog();
+            }
+        });
+        addRow(R.string.language, languageSummary(), new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showLanguageDialog();
+            }
+        });
         addRow(R.string.auto_lock, autoLockSummary(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -179,6 +197,80 @@ public class SettingsActivity extends BaseActivity {
 
     private String clipboardSummary() {
         return getString(R.string.seconds, settings.getClipboardSeconds());
+    }
+
+    private CharSequence appearanceSummary() {
+        switch (settings.getThemeMode()) {
+            case Settings.THEME_LIGHT:
+                return getString(R.string.appearance_light);
+            case Settings.THEME_DARK:
+                return getString(R.string.appearance_dark);
+            default:
+                return getString(R.string.follow_system);
+        }
+    }
+
+    private CharSequence languageSummary() {
+        String language = settings.getLanguage();
+        if (Settings.LANG_ZH.equals(language)) {
+            return getString(R.string.language_zh);
+        }
+        if (Settings.LANG_EN.equals(language)) {
+            return getString(R.string.language_en);
+        }
+        return getString(R.string.follow_system);
+    }
+
+    private void showThemeDialog() {
+        final String[] labels = {
+                getString(R.string.follow_system),
+                getString(R.string.appearance_light),
+                getString(R.string.appearance_dark)
+        };
+        int current = settings.getThemeMode();
+        int checked = 0;
+        for (int i = 0; i < THEME_VALUES.length; i++) {
+            if (THEME_VALUES[i] == current) {
+                checked = i;
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.appearance)
+                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        settings.setThemeMode(THEME_VALUES[which]);
+                        dialog.dismiss();
+                        recreate();
+                    }
+                })
+                .show();
+    }
+
+    private void showLanguageDialog() {
+        final String[] labels = {
+                getString(R.string.follow_system),
+                getString(R.string.language_zh),
+                getString(R.string.language_en)
+        };
+        String current = settings.getLanguage();
+        int checked = 0;
+        for (int i = 0; i < LANGUAGE_VALUES.length; i++) {
+            if (LANGUAGE_VALUES[i].equals(current)) {
+                checked = i;
+            }
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.language)
+                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        settings.setLanguage(LANGUAGE_VALUES[which]);
+                        dialog.dismiss();
+                        recreate();
+                    }
+                })
+                .show();
     }
 
     private void showAutoLockDialog() {

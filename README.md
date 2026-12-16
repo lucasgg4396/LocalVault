@@ -30,7 +30,9 @@
   主登录密码加密导出，填写时至少 4 位
 - 导入预览、错误行报告、5 种冲突处理策略、事务写入
 - 自动锁定、防截屏（关闭时显示红色风险提示）、剪贴板超时、完整性验证
-- 浅色 / 深色主题
+- 外观设置：跟随系统 / 浅色 / 深色，切换全局生效并记住选择；顶部状态栏与标题栏
+  统一浅色/深色设计，状态栏图标对比度自适应深浅色
+- 语言设置：跟随系统 / 简体中文 / English，切换全局生效并记住选择
 
 ## 快速开始
 
@@ -103,8 +105,10 @@ app/src/main/java/com/localvault/
 ├── importexport/               TXT/JSON 导入导出、冲突处理
 ├── settings/                   设置与字段加密策略
 ├── ui/                         解锁、列表、详情、编辑、设置、导入导出
-└── util/                       Base64/Hex、剪贴板、密码生成、UI 工具
+└── util/                       Base64/Hex、剪贴板、密码生成、UI 工具、外观与语言配置（UiConfig）
 ```
+
+主题与语言通过 `util/UiConfig` 在 `attachBaseContext` 中覆盖 `Configuration` 的 `uiMode` 与 `locale` 全局应用，切换后重建页面生效，未引入 AppCompat 等依赖；深色语义色由 `res/values-night/colors.xml` 统一覆盖，英文文案位于 `res/values-en/strings.xml`。
 
 ## 文档
 
