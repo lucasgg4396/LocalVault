@@ -57,14 +57,15 @@ jobs:
             echo 'A release or draft already exists for this tag; its assets will not be replaced'; exit 1
           fi
       - name: Build unsigned release APK
-        run: ./gradlew --no-daemon :app:assembleRelease
+        # v1.0.0 tag 内的 gradlew 缺少可执行位（Windows 提交遗留），用 bash 直接调用以绕过。
+        run: bash gradlew --no-daemon :app:assembleRelease
       - name: Sign and verify final APK, write release.json
         env:
           SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
           SIGNING_ALIAS: ${{ secrets.SIGNING_ALIAS }}
           SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
-          SIGNING_CERT_SHA256: ${{ vars.SIGNING_CERT_SHA256 }}
+          SIGNING_CERT_SHA256: ${{ secrets.SIGNING_CERT_SHA256 }}
         run: |
           set -euo pipefail
           trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT

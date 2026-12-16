@@ -196,7 +196,7 @@ app/src/main/java/com/localvault/
 | Secret | `SIGNING_ALIAS` | 密钥别名 |
 | Secret | `SIGNING_STORE_PASSWORD` | keystore 存储密码 |
 | Secret | `SIGNING_KEY_PASSWORD` | 密钥口令 |
-| Variable | `SIGNING_CERT_SHA256` | 发布证书 SHA-256 指纹（公开值，用于校验） |
+| Secret | `SIGNING_CERT_SHA256` | 发布证书 SHA-256 指纹（公开值，用于校验） |
 
 > keystore 与密码只保存在 GitHub Secrets 与本地离线备份中，绝不提交进仓库。
 
