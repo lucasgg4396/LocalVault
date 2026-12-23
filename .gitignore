@@ -9,6 +9,7 @@ captures/
 .cxx/
 *.apk
 *.aab
+*.idsig
 *.keystore
 *.jks
 *.keystore.base64
