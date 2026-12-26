@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 浅色主题：顶部状态栏 / 标题栏统一为浅色（surface），状态栏图标深色，
-         与浅色页面背景自然衔接，参考 Jiumi 的简洁浅色视觉。 -->
+    <!-- 浅色主题：状态栏 / 标题栏 / 页面底色统一为 window_bg，状态栏图标深色；
+         标题栏与列表靠 BaseActivity 叠加绘制的 1dp 分隔线区分层次。 -->
     <style name="AppTheme" parent="android:Theme.Material.Light">
         <item name="android:colorPrimary">@color/primary</item>
-        <item name="android:colorPrimaryDark">@color/primary</item>
+        <item name="android:colorPrimaryDark">@color/window_bg</item>
         <item name="android:colorAccent">@color/accent</item>
         <item name="android:windowBackground">@color/window_bg</item>
-        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:statusBarColor">@color/window_bg</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:actionBarStyle">@style/AppActionBar</item>
         <item name="android:actionBarTheme">@style/AppActionBarOverlay</item>
@@ -16,7 +16,8 @@
     </style>
 
     <style name="AppActionBar" parent="android:Widget.Material.Light.ActionBar">
-        <item name="android:background">@color/surface</item>
+        <item name="android:background">@color/window_bg</item>
+        <item name="android:elevation">0dp</item>
         <item name="android:titleTextStyle">@style/AppActionBarTitle</item>
     </style>
 
@@ -26,10 +27,27 @@
 
     <!-- 覆盖 ActionBar 内部（标题、返回、溢出菜单）的配色，确保浅色栏上的内容为深色。 -->
     <style name="AppActionBarOverlay" parent="android:Theme.Material.Light">
-        <item name="android:colorPrimary">@color/surface</item>
-        <item name="android:colorPrimaryDark">@color/surface</item>
+        <item name="android:colorPrimary">@color/window_bg</item>
+        <item name="android:colorPrimaryDark">@color/window_bg</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+    </style>
+
+    <!-- 解锁页专用：无标题栏，避免与页面中央的大标题重复 -->
+    <style name="AppTheme.NoActionBar">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- 分组小标题：列表 / 表单按语义分组时的组名 -->
+    <style name="SectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">8dp</item>
     </style>
 
     <style name="FieldLabel">
@@ -37,8 +55,8 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">2dp</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">6dp</item>
     </style>
 
     <style name="FieldValue">
@@ -51,6 +69,34 @@
         <item name="android:paddingBottom">8dp</item>
     </style>
 
+    <!-- 统一输入框：圆角浅描边，替代系统下划线，深浅色下都更贴合卡片 -->
+    <style name="InputField">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_secondary</item>
+    </style>
+
+    <!-- 分组卡片的通用容器：圆角卡片 + 内边距，组与组之间留出间距 -->
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:layout_marginBottom">10dp</item>
+    </style>
+
     <style name="Divider">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
@@ -58,7 +104,22 @@
     </style>
 
     <style name="PrimaryButton" parent="android:Widget.Material.Button">
-        <item name="android:backgroundTint">@color/primary</item>
+        <item name="android:background">@drawable/bg_button_primary</item>
         <item name="android:textColor">#FFFFFF</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
+    </style>
+
+    <style name="SecondaryButton" parent="android:Widget.Material.Button">
+        <item name="android:background">@drawable/bg_button_outline</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:elevation">0dp</item>
+        <item name="android:stateListAnimator">@null</item>
     </style>
 </resources>

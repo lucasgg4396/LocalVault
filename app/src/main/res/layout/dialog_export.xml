@@ -83,13 +83,14 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <EditText
             android:id="@+id/backup_password"
+            style="@style/InputField"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
             android:layout_weight="1"
             android:hint="@string/backup_password_hint"
             android:inputType="textPassword"
@@ -97,11 +98,15 @@
 
         <Button
             android:id="@+id/generate_backup_password"
+            style="@style/SecondaryButton"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginLeft="8dp"
             android:minWidth="0dp"
+            android:paddingLeft="16dp"
+            android:paddingRight="16dp"
             android:text="@string/generate"
-            android:textAllCaps="false" />
+            android:textSize="13sp" />
     </LinearLayout>
 
     <TextView

@@ -42,11 +42,17 @@ public class SettingsActivity extends BaseActivity {
             Settings.LANG_SYSTEM, Settings.LANG_ZH, Settings.LANG_EN
     };
 
+    private static final int REQUEST_THEME = 1;
+    private static final int REQUEST_LANGUAGE = 2;
+    private static final int REQUEST_AUTO_LOCK = 3;
+    private static final int REQUEST_CLIPBOARD = 4;
+
     private VaultRepository repository;
     private Settings settings;
     private BiometricKeyManager biometricKeyManager;
     private BiometricUnlocker unlocker;
     private LinearLayout container;
+    private LinearLayout currentCard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -81,28 +87,34 @@ public class SettingsActivity extends BaseActivity {
             return;
         }
         container.removeAllViews();
+
+        addSection(R.string.settings_section_general);
+        beginCard();
         addRow(R.string.appearance, appearanceSummary(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showThemeDialog();
+                openThemePicker();
             }
         });
         addRow(R.string.language, languageSummary(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showLanguageDialog();
+                openLanguagePicker();
             }
         });
+
+        addSection(R.string.settings_section_security);
+        beginCard();
         addRow(R.string.auto_lock, autoLockSummary(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showAutoLockDialog();
+                openAutoLockPicker();
             }
         });
         addRow(R.string.clipboard_timeout, clipboardSummary(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                showClipboardDialog();
+                openClipboardPicker();
             }
         });
         addRow(R.string.screenshot_protection, screenshotSummary(),
@@ -113,7 +125,7 @@ public class SettingsActivity extends BaseActivity {
                         applyScreenshotProtection();
                         rebuild();
                     }
-                });
+                }, false);
         addRow(R.string.biometric_unlock,
                 settings.isBiometricEnabled() ? getString(R.string.enabled) : getString(R.string.disabled),
                 new View.OnClickListener() {
@@ -122,6 +134,9 @@ public class SettingsActivity extends BaseActivity {
                         onBiometricClicked();
                     }
                 });
+
+        addSection(R.string.settings_section_data);
+        beginCard();
         addRow(R.string.change_master_password, getString(R.string.change_password_summary), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -142,30 +157,61 @@ public class SettingsActivity extends BaseActivity {
                         runIntegrityCheck();
                     }
                 });
+
+        addSection(R.string.settings_section_about);
+        beginCard();
         addRow(R.string.about, getString(R.string.app_name) + " " + BuildConfig.VERSION_NAME,
                 new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                new AlertDialog.Builder(SettingsActivity.this)
-                        .setTitle(R.string.about)
-                        .setMessage(R.string.about_text)
-                        .setPositiveButton(R.string.ok, null)
-                        .show();
+                startActivity(new Intent(SettingsActivity.this, AboutActivity.class));
             }
         });
     }
 
+    private void addSection(int titleRes) {
+        TextView title = new TextView(this);
+        title.setText(titleRes);
+        title.setTextSize(12);
+        title.setTextColor(getResources().getColor(R.color.text_secondary));
+        title.setPadding(UiUtil.dp(this, 6), UiUtil.dp(this, 2),
+                0, UiUtil.dp(this, 8));
+        container.addView(title);
+    }
+
+    private void beginCard() {
+        currentCard = new LinearLayout(this);
+        currentCard.setOrientation(LinearLayout.VERTICAL);
+        currentCard.setBackgroundResource(R.drawable.bg_card);
+        // 让子项的触摸反馈被卡片圆角裁剪
+        currentCard.setClipToOutline(true);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = UiUtil.dp(this, 14);
+        container.addView(currentCard, params);
+    }
+
     private void addRow(int titleRes, CharSequence summary, View.OnClickListener listener) {
-        View row = LayoutInflater.from(this).inflate(R.layout.item_setting, container, false);
+        addRow(titleRes, summary, listener, true);
+    }
+
+    private void addRow(int titleRes, CharSequence summary, View.OnClickListener listener,
+                        boolean showChevron) {
+        if (currentCard.getChildCount() > 0) {
+            View divider = new View(this);
+            divider.setBackgroundColor(getResources().getColor(R.color.divider));
+            currentCard.addView(divider, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 1));
+        }
+        View row = LayoutInflater.from(this).inflate(R.layout.item_setting, currentCard, false);
         ((TextView) row.findViewById(R.id.setting_title)).setText(titleRes);
         TextView summaryView = row.findViewById(R.id.setting_summary);
         summaryView.setText(summary);
+        row.findViewById(R.id.setting_chevron)
+                .setVisibility(showChevron ? View.VISIBLE : View.INVISIBLE);
         row.setOnClickListener(listener);
-        container.addView(row);
-        View divider = new View(this);
-        divider.setBackgroundColor(getResources().getColor(R.color.divider));
-        container.addView(divider, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, 1));
+        currentCard.addView(row);
     }
 
     private CharSequence screenshotSummary() {
@@ -221,103 +267,108 @@ public class SettingsActivity extends BaseActivity {
         return getString(R.string.follow_system);
     }
 
-    private void showThemeDialog() {
-        final String[] labels = {
+    private void openThemePicker() {
+        String[] labels = {
                 getString(R.string.follow_system),
                 getString(R.string.appearance_light),
                 getString(R.string.appearance_dark)
         };
-        int current = settings.getThemeMode();
-        int checked = 0;
-        for (int i = 0; i < THEME_VALUES.length; i++) {
-            if (THEME_VALUES[i] == current) {
-                checked = i;
-            }
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.appearance)
-                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        settings.setThemeMode(THEME_VALUES[which]);
-                        dialog.dismiss();
-                        recreate();
-                    }
-                })
-                .show();
+        startActivityForResult(OptionPickerActivity.intent(this, getString(R.string.appearance),
+                labels, indexOf(THEME_VALUES, settings.getThemeMode())), REQUEST_THEME);
     }
 
-    private void showLanguageDialog() {
-        final String[] labels = {
+    private void openLanguagePicker() {
+        String[] labels = {
                 getString(R.string.follow_system),
                 getString(R.string.language_zh),
                 getString(R.string.language_en)
         };
-        String current = settings.getLanguage();
-        int checked = 0;
-        for (int i = 0; i < LANGUAGE_VALUES.length; i++) {
-            if (LANGUAGE_VALUES[i].equals(current)) {
-                checked = i;
-            }
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.language)
-                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        settings.setLanguage(LANGUAGE_VALUES[which]);
-                        dialog.dismiss();
-                        recreate();
-                    }
-                })
-                .show();
+        startActivityForResult(OptionPickerActivity.intent(this, getString(R.string.language),
+                labels, indexOf(LANGUAGE_VALUES, settings.getLanguage())), REQUEST_LANGUAGE);
     }
 
-    private void showAutoLockDialog() {
-        final String[] labels = {
-                getString(R.string.immediately), "15 秒", "30 秒", "1 分钟", "5 分钟", "10 分钟",
-                "30 分钟", getString(R.string.never)
+    private void openAutoLockPicker() {
+        String[] labels = {
+                getString(R.string.immediately),
+                getString(R.string.seconds, 15),
+                getString(R.string.seconds, 30),
+                getString(R.string.minutes, 1),
+                getString(R.string.minutes, 5),
+                getString(R.string.minutes, 10),
+                getString(R.string.minutes, 30),
+                getString(R.string.never)
         };
-        int current = settings.getAutoLockSeconds();
-        int checked = 0;
-        for (int i = 0; i < AUTO_LOCK_VALUES.length; i++) {
-            if (AUTO_LOCK_VALUES[i] == current) {
-                checked = i;
-            }
-        }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.auto_lock)
-                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        settings.setAutoLockSeconds(AUTO_LOCK_VALUES[which]);
-                        dialog.dismiss();
-                        rebuild();
-                    }
-                })
-                .show();
+        startActivityForResult(OptionPickerActivity.intent(this, getString(R.string.auto_lock),
+                labels, indexOf(AUTO_LOCK_VALUES, settings.getAutoLockSeconds())), REQUEST_AUTO_LOCK);
     }
 
-    private void showClipboardDialog() {
-        final String[] labels = {"15 秒", "30 秒", "60 秒", "120 秒"};
-        int current = settings.getClipboardSeconds();
-        int checked = 1;
-        for (int i = 0; i < CLIPBOARD_VALUES.length; i++) {
-            if (CLIPBOARD_VALUES[i] == current) {
-                checked = i;
+    private void openClipboardPicker() {
+        String[] labels = {
+                getString(R.string.seconds, 15),
+                getString(R.string.seconds, 30),
+                getString(R.string.seconds, 60),
+                getString(R.string.seconds, 120)
+        };
+        startActivityForResult(OptionPickerActivity.intent(this, getString(R.string.clipboard_timeout),
+                labels, indexOf(CLIPBOARD_VALUES, settings.getClipboardSeconds())), REQUEST_CLIPBOARD);
+    }
+
+    private static int indexOf(int[] values, int value) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i] == value) {
+                return i;
             }
         }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.clipboard_timeout)
-                .setSingleChoiceItems(labels, checked, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        settings.setClipboardSeconds(CLIPBOARD_VALUES[which]);
-                        dialog.dismiss();
-                        rebuild();
-                    }
-                })
-                .show();
+        return 0;
+    }
+
+    private static int indexOf(String[] values, String value) {
+        for (int i = 0; i < values.length; i++) {
+            if (values[i].equals(value)) {
+                return i;
+            }
+        }
+        return 0;
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || data == null) {
+            return;
+        }
+        int index = data.getIntExtra(OptionPickerActivity.EXTRA_SELECTED, -1);
+        if (index < 0) {
+            return;
+        }
+        switch (requestCode) {
+            case REQUEST_THEME:
+                if (index < THEME_VALUES.length) {
+                    settings.setThemeMode(THEME_VALUES[index]);
+                    recreate();
+                }
+                break;
+            case REQUEST_LANGUAGE:
+                if (index < LANGUAGE_VALUES.length) {
+                    settings.setLanguage(LANGUAGE_VALUES[index]);
+                    recreate();
+                }
+                break;
+            case REQUEST_AUTO_LOCK:
+                if (index < AUTO_LOCK_VALUES.length) {
+                    settings.setAutoLockSeconds(AUTO_LOCK_VALUES[index]);
+                    rebuild();
+                }
+                break;
+            case REQUEST_CLIPBOARD:
+                if (index < CLIPBOARD_VALUES.length) {
+                    settings.setClipboardSeconds(CLIPBOARD_VALUES[index]);
+                    rebuild();
+                }
+                break;
+            default:
+                break;
+        }
     }
 
     private void onBiometricClicked() {

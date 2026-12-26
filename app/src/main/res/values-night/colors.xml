@@ -2,11 +2,19 @@
 <!-- 深色主题语义色覆盖：与 values/colors.xml 中的名称一一对应，
      保证布局里所有 @color 引用在深色模式下都有足够对比度。 -->
 <resources>
-    <color name="window_bg">#12161B</color>
-    <color name="surface">#1B212B</color>
+    <!-- 纯黑背景：与系统状态栏颜色一致，OLED 更省电，也让卡片层次更清晰。 -->
+    <color name="primary">#2A6E9F</color>
+    <color name="accent">#64A9DC</color>
+    <color name="window_bg">#000000</color>
+    <color name="surface">#171C23</color>
+    <color name="inner_bg">#20262F</color>
     <color name="text_primary">#E6E9EE</color>
     <color name="text_secondary">#9AA5B1</color>
-    <color name="divider">#2A323C</color>
+    <color name="divider">#232A33</color>
+    <color name="divider_strong">#2E3742</color>
     <color name="chip_bg">#252C37</color>
+    <color name="avatar_bg">#1E2B3A</color>
+    <color name="avatar_text">#8CBFEA</color>
+    <color name="ripple">#26FFFFFF</color>
     <color name="error">#FF5252</color>
 </resources>

@@ -23,6 +23,7 @@
         <activity
             android:name=".ui.unlock.UnlockActivity"
             android:exported="true"
+            android:theme="@style/AppTheme.NoActionBar"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -45,6 +46,14 @@
 
         <activity
             android:name=".ui.settings.SettingsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.OptionPickerActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.settings.AboutActivity"
             android:exported="false" />
 
         <activity

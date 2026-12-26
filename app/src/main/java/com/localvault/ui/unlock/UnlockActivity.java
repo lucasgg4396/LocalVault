@@ -8,6 +8,7 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.widget.Button;
 import android.widget.EditText;
@@ -154,10 +155,27 @@ public class UnlockActivity extends BaseActivity {
     private void setBusy(boolean value) {
         busy = value;
         progress.setVisibility(value ? View.VISIBLE : View.GONE);
+        progress.setAlpha(0f);
+        if (value) {
+            progress.animate().alpha(1f).setDuration(200).start();
+        }
         primaryButton.setEnabled(!value);
         biometricButton.setEnabled(!value);
         passwordInput.setEnabled(!value);
         confirmInput.setEnabled(!value);
+        if (value) {
+            primaryButton.setText(createMode ? R.string.initializing : R.string.unlocking);
+        } else {
+            primaryButton.setText(createMode ? R.string.create_vault : R.string.unlock);
+        }
+        // 按钮颜色随忙碌状态平滑变淡/恢复，明确表示此刻不可再次点击
+        float targetAlpha = value ? 0.55f : 1f;
+        primaryButton.animate().cancel();
+        primaryButton.animate().alpha(targetAlpha).setDuration(220)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        biometricButton.animate().cancel();
+        biometricButton.animate().alpha(targetAlpha).setDuration(220)
+                .setInterpolator(new DecelerateInterpolator()).start();
     }
 
     /** 返回 0 表示合法，否则返回错误文案资源。 */
@@ -352,9 +370,17 @@ public class UnlockActivity extends BaseActivity {
     }
 
     private void goHome() {
+        // 重置任务栈，保证解锁后主页是唯一入口：
+        // 既不把主页压到解锁页之上，也不保留解锁前的旧页面。
         Intent intent = new Intent(this, MainActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
+    }
+
+    @Override
+    public void onBackPressed() {
+        // 锁定页是任务入口：按返回应当退出到桌面，而不是露出栈里的旧页面。
+        moveTaskToBack(true);
     }
 }

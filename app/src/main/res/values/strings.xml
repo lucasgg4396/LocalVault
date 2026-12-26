@@ -134,7 +134,9 @@
     <string name="import_nothing">没有可导入的数据</string>
     <string name="unsupported_file">不支持的文件格式</string>
     <string name="about">关于</string>
-    <string name="about_text">LocalVault 1.0.0\n完全离线的本地加密密码管理器。\nAES-256-GCM · PBKDF2-HMAC-SHA256 · 无网络权限</string>
+    <string name="about_tagline">完全离线的本地加密密码管理器。</string>
+    <string name="about_tech">AES-256-GCM · PBKDF2-HMAC-SHA256\n无网络权限</string>
+    <string name="version_format">版本 %1$s</string>
     <string name="security_note">安全提示</string>
     <string name="security_note_text">主密码无法找回。请定期导出加密备份，并妥善保管备份密码。\n本应用不申请网络权限，不会上传任何数据。</string>
     <string name="start">开始</string>
@@ -209,4 +211,22 @@
     <string name="password_generator_title">生成密码</string>
     <string name="generator_recommend">推荐 20</string>
     <string name="loading">加载中…</string>
+    <string name="settings_section_general">通用</string>
+    <string name="settings_section_security">安全</string>
+    <string name="settings_section_data">数据</string>
+    <string name="settings_section_about">关于</string>
+    <string name="detail_section_account">账号信息</string>
+    <string name="detail_section_contact">联系方式</string>
+    <string name="detail_section_security">安全验证</string>
+    <string name="detail_section_more">其他信息</string>
+    <string name="detail_section_time">时间信息</string>
+    <string name="edit_section_basic">基本信息</string>
+    <string name="edit_section_security">密码与密钥</string>
+    <string name="edit_section_contact">联系方式</string>
+    <string name="edit_section_verify">安全验证</string>
+    <string name="edit_section_more">其他信息</string>
+    <string name="export_section">导出</string>
+    <string name="import_section">导入</string>
+    <string name="export_format_note">TXT 为 JSON Lines 格式，一行一条记录；两种格式都支持加密敏感字段。</string>
+    <string name="import_note">支持本应用导出的 TXT / JSON 文件，导入前会显示预览并确认重复记录的处理方式。</string>
 </resources>

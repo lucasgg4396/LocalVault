@@ -3,7 +3,7 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="8dp"
-    android:background="@drawable/bg_card"
+    android:background="@drawable/bg_inner"
     android:orientation="vertical"
     android:padding="10dp">
 
@@ -18,9 +18,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:background="@null"
             android:hint="@string/field_name"
             android:inputType="text"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:minHeight="40dp"
+            android:textColor="@color/text_primary"
+            android:textColorHint="@color/text_secondary"
+            android:textSize="14sp" />
 
         <Spinner
             android:id="@+id/cf_type"
@@ -33,16 +38,23 @@
             android:layout_height="36dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/remove"
-            android:src="@android:drawable/ic_menu_delete" />
+            android:padding="8dp"
+            android:src="@android:drawable/ic_menu_delete"
+            android:tint="@color/text_secondary" />
     </LinearLayout>
 
     <EditText
         android:id="@+id/cf_value"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@null"
         android:hint="@string/field_value"
         android:inputType="textMultiLine"
-        android:maxLines="4" />
+        android:maxLines="4"
+        android:minHeight="40dp"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_secondary"
+        android:textSize="14sp" />
 
     <CheckBox
         android:id="@+id/cf_encrypt"
@@ -50,5 +62,6 @@
         android:layout_height="wrap_content"
         android:checked="true"
         android:text="@string/encrypted"
+        android:textColor="@color/text_secondary"
         android:textSize="12sp" />
 </LinearLayout>

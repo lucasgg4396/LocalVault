@@ -286,8 +286,9 @@ public class MainActivity extends BaseActivity {
 
     private void lockNow() {
         repository.lock();
+        // 与解锁页跳转保持一致：重置任务栈，避免遗留可返回的旧页面。
         Intent intent = new Intent(this, UnlockActivity.class);
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
         finish();
     }
