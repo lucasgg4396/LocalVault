@@ -1,19 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 主页顶栏动作：全部常驻图标平铺在右上角，不再收进「⋮」溢出菜单。
+     顺序为 锁定 → 导入导出 → 设置：锁定放最左、远离右手拇指最易点到的右下角，减少误触；
+     常用的设置放最右，最顺手。 -->
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/action_import_export"
-        android:title="@string/import_export"
-        android:showAsAction="never" />
+        android:id="@+id/action_lock"
+        android:icon="@drawable/ic_lock"
+        android:orderInCategory="1"
+        android:showAsAction="always"
+        android:title="@string/lock" />
     <item
-        android:id="@+id/action_filter_tags"
-        android:title="@string/filter_tags"
-        android:showAsAction="never" />
+        android:id="@+id/action_import_export"
+        android:icon="@drawable/ic_import_export"
+        android:orderInCategory="2"
+        android:showAsAction="always"
+        android:title="@string/import_export" />
     <item
         android:id="@+id/action_settings"
-        android:title="@string/settings"
-        android:showAsAction="never" />
-    <item
-        android:id="@+id/action_lock"
-        android:title="@string/lock"
-        android:showAsAction="never" />
+        android:icon="@drawable/ic_settings"
+        android:orderInCategory="3"
+        android:showAsAction="always"
+        android:title="@string/settings" />
 </menu>

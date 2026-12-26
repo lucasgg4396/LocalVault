@@ -144,8 +144,11 @@
     <string name="record_deleted">Deleted</string>
     <string name="duplicate_record">Duplicate record</string>
     <string name="copy_record">Copy as new record</string>
-    <string name="filter_tags">Filter by tag</string>
     <string name="all_categories">All categories</string>
+    <string name="filter_tags">Filter by tag</string>
+    <string name="tags_multi_hint">Multi-select; records matching any tag are shown</string>
+    <string name="tags_selected_count">%1$d selected</string>
+    <string name="collapse">Collapse</string>
     <string name="result_count">%1$d result(s)</string>
     <string name="generated_password">Generate password</string>
     <string name="length">Length</string>

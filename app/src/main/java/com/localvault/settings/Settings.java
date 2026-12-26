@@ -63,7 +63,8 @@ public final class Settings {
     }
 
     public boolean isScreenshotProtectionEnabled() {
-        return prefs.getBoolean(KEY_SCREENSHOT_PROTECTION, true);
+        // 默认关闭：避免开箱即用的截图/投屏受阻，需要时可在设置页手动开启
+        return prefs.getBoolean(KEY_SCREENSHOT_PROTECTION, false);
     }
 
     public void setScreenshotProtectionEnabled(boolean enabled) {

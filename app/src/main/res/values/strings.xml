@@ -144,8 +144,11 @@
     <string name="record_deleted">已删除</string>
     <string name="duplicate_record">复制记录</string>
     <string name="copy_record">复制为新记录</string>
-    <string name="filter_tags">标签筛选</string>
     <string name="all_categories">全部分类</string>
+    <string name="filter_tags">标签筛选</string>
+    <string name="tags_multi_hint">可多选，命中任一标签即显示</string>
+    <string name="tags_selected_count">已选 %1$d 个</string>
+    <string name="collapse">收起</string>
     <string name="result_count">%1$d 条结果</string>
     <string name="generated_password">生成密码</string>
     <string name="length">长度</string>
