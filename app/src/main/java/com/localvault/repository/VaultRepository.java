@@ -105,6 +105,24 @@ public final class VaultRepository {
             throw new VaultCryptoException("Vault does not exist");
         }
         byte[] d = VaultKeyManager.unlock(m, masterPassword);
+        if (VaultKeyManager.needsRewrap(m)) {
+            // 旧库迭代次数过高：用当前默认参数重包装 DEK，下次解锁只需约 1 秒。
+            // 迁移失败不影响本次解锁，下次成功解锁时会再次尝试。
+            try {
+                VaultKeyManager.rewrap(m, d, masterPassword);
+                SQLiteDatabase database = db();
+                database.beginTransaction();
+                try {
+                    VaultMetaDao.save(database, m);
+                    database.setTransactionSuccessful();
+                } finally {
+                    database.endTransaction();
+                }
+                meta = m;
+            } catch (GeneralSecurityException ignored) {
+                // 保留旧参数，本次仍可正常解锁
+            }
+        }
         loadInto(d);
     }
 

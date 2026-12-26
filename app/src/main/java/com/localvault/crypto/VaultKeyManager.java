@@ -110,6 +110,20 @@ public final class VaultKeyManager {
         }
     }
 
+    /** 旧库迭代次数高于当前默认值时，需要重包装 DEK（数据本身不需要重新加密）。 */
+    public static boolean needsRewrap(VaultMeta meta) {
+        return meta != null && meta.kdf != null
+                && meta.kdf.iterations > KdfParams.DEFAULT_ITERATIONS;
+    }
+
+    /** 用当前默认参数重新包装 DEK，主密码与 DEK 均不变。 */
+    public static void rewrap(VaultMeta meta, byte[] dek, char[] masterPassword)
+            throws GeneralSecurityException {
+        meta.kdf = new KdfParams(KdfParams.ALG_PBKDF2_SHA256,
+                KdfParams.DEFAULT_ITERATIONS, KdfManager.newSalt());
+        wrapDek(meta, dek, masterPassword);
+    }
+
     private static void wrapDek(VaultMeta meta, byte[] dek, char[] masterPassword)
             throws GeneralSecurityException {
         byte[] kek = null;
