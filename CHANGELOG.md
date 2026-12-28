@@ -2,6 +2,20 @@
 
 LocalVault 的版本更新记录，最新在前。版本遵循[语义化版本 SemVer](https://semver.org)。
 
+## [1.1.0] - 2026-12-28
+
+- 解锁性能：改为自研 PBKDF2 实现，迭代次数由 600,000 调整为 210,000，旧密码库首次解锁时自动迁移
+- 界面改版：卡片式布局与紧凑列表，设置拆分二级页面并新增独立关于页
+- 主页交互：顶栏动作改为平铺，标签筛选改为窄高侧栏弹窗
+- 免密直进与交互安全：默认密码模式、自定义导出目录、指纹提示与防重复提交
+- 剪贴板自动清理：独立设置页、显影开关与前台服务倒计时
+- 导出修复：Android 10 以上写下载目录的 API 调用补充版本标注，CI lint 恢复通过
+- 构建与发版：固定 build-tools 35.0.0，release 签名支持 java.home 兜底，新增本地签名脚本
+- English: LocalVault 1.1.0 speeds up unlocking with an in-house PBKDF2 implementation and
+  automatic migration of existing vaults, refreshes the UI with card layouts and secondary
+  settings pages, adds clipboard auto-clear with a countdown, passwordless quick entry and a
+  custom export directory, and fixes the Android 10 download-directory export to pass CI lint.
+
 ## [1.0.0] - 2026-12-16
 
 首个公开发布版本。
