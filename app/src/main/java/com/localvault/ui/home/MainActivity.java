@@ -6,6 +6,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
@@ -71,6 +72,18 @@ public class MainActivity extends BaseActivity {
         }
     };
 
+    /** Android 13+ 需要通知权限，剪贴板清理倒计时通知才会显示。 */
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT < 33) {
+            return;
+        }
+        if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 100);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -81,6 +94,7 @@ public class MainActivity extends BaseActivity {
         if (!repository.isUnlocked()) {
             return;
         }
+        requestNotificationPermission();
 
         searchInput = findViewById(R.id.search_input);
         clearSearch = findViewById(R.id.clear_search);

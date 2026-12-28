@@ -10,6 +10,7 @@ public final class Settings {
 
     public static final String KEY_AUTO_LOCK_SECONDS = "auto_lock_seconds";
     public static final String KEY_CLIPBOARD_SECONDS = "clipboard_seconds";
+    public static final String KEY_CLIPBOARD_REVEAL = "clipboard_reveal";
     public static final String KEY_SCREENSHOT_PROTECTION = "screenshot_protection";
     public static final String KEY_BIOMETRIC_ENABLED = "biometric_enabled";
     public static final String KEY_FIELD_POLICY = "field_policy";
@@ -65,6 +66,15 @@ public final class Settings {
 
     public void setClipboardSeconds(int seconds) {
         prefs.edit().putInt(KEY_CLIPBOARD_SECONDS, seconds).apply();
+    }
+
+    /** 剪贴板页的显影开关，记住上次状态，避免每次都手动打开。 */
+    public boolean isClipboardRevealEnabled() {
+        return prefs.getBoolean(KEY_CLIPBOARD_REVEAL, false);
+    }
+
+    public void setClipboardRevealEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_CLIPBOARD_REVEAL, enabled).apply();
     }
 
     public boolean isScreenshotProtectionEnabled() {

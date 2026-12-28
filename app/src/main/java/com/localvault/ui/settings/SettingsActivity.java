@@ -40,7 +40,6 @@ public class SettingsActivity extends BaseActivity {
     public static final String EXTRA_OPEN_PASSWORD_DIALOG = "open_password_dialog";
 
     private static final int[] AUTO_LOCK_VALUES = {0, 15, 30, 60, 300, 600, 1800, -1};
-    private static final int[] CLIPBOARD_VALUES = {15, 30, 60, 120};
     private static final int[] THEME_VALUES = {
             Settings.THEME_SYSTEM, Settings.THEME_LIGHT, Settings.THEME_DARK
     };
@@ -51,7 +50,6 @@ public class SettingsActivity extends BaseActivity {
     private static final int REQUEST_THEME = 1;
     private static final int REQUEST_LANGUAGE = 2;
     private static final int REQUEST_AUTO_LOCK = 3;
-    private static final int REQUEST_CLIPBOARD = 4;
     private static final int REQUEST_EXPORT_DIR = 5;
     /** 完整性校验进行中标记，防止重复点击并发启动多次校验。 */
     private boolean integrityRunning;
@@ -133,7 +131,7 @@ public class SettingsActivity extends BaseActivity {
         addRow(R.string.clipboard_timeout, clipboardSummary(), new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                openClipboardPicker();
+                startActivity(new Intent(SettingsActivity.this, ClipboardActivity.class));
             }
         });
         addRow(R.string.screenshot_protection, screenshotSummary(),
@@ -396,17 +394,6 @@ public class SettingsActivity extends BaseActivity {
                 labels, indexOf(AUTO_LOCK_VALUES, settings.getAutoLockSeconds())), REQUEST_AUTO_LOCK);
     }
 
-    private void openClipboardPicker() {
-        String[] labels = {
-                getString(R.string.seconds, 15),
-                getString(R.string.seconds, 30),
-                getString(R.string.seconds, 60),
-                getString(R.string.seconds, 120)
-        };
-        startActivityForResult(OptionPickerActivity.intent(this, getString(R.string.clipboard_timeout),
-                labels, indexOf(CLIPBOARD_VALUES, settings.getClipboardSeconds())), REQUEST_CLIPBOARD);
-    }
-
     private static int indexOf(int[] values, int value) {
         for (int i = 0; i < values.length; i++) {
             if (values[i] == value) {
@@ -455,12 +442,6 @@ public class SettingsActivity extends BaseActivity {
             case REQUEST_AUTO_LOCK:
                 if (index < AUTO_LOCK_VALUES.length) {
                     settings.setAutoLockSeconds(AUTO_LOCK_VALUES[index]);
-                    rebuild();
-                }
-                break;
-            case REQUEST_CLIPBOARD:
-                if (index < CLIPBOARD_VALUES.length) {
-                    settings.setClipboardSeconds(CLIPBOARD_VALUES[index]);
                     rebuild();
                 }
                 break;

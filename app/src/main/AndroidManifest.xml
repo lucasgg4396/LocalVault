@@ -4,6 +4,10 @@
     <!-- 无 INTERNET 权限：应用完全离线 -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
+    <!-- 剪贴板倒计时期间用临时前台服务保活，保证退到后台也能按时清理 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- 剪贴板倒计时通知（Android 13+ 需要用户授权才可见） -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <uses-feature
         android:name="android.hardware.fingerprint"
@@ -53,6 +57,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.settings.ClipboardActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.settings.AboutActivity"
             android:exported="false" />
 
@@ -63,6 +71,12 @@
         <activity
             android:name=".ui.importexport.ImportExportActivity"
             android:exported="false" />
+
+        <!-- 剪贴板到期清理的临时前台服务 -->
+        <service
+            android:name=".util.ClipboardClearService"
+            android:exported="false"
+            android:foregroundServiceType="shortService" />
 
     </application>
 

@@ -246,7 +246,7 @@ public class RecordDetailActivity extends BaseActivity {
             copy.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    ClipboardHelper.copySensitive(RecordDetailActivity.this, spec.label, value,
+                    ClipboardHelper.copy(RecordDetailActivity.this, spec.label, value,
                             VaultApp.get().settings().getClipboardSeconds());
                 }
             });
