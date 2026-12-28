@@ -5,6 +5,8 @@ plugins {
 android {
     namespace 'com.localvault'
     compileSdk 35
+    // 显式锁定 build-tools：与 CI 签名步骤（release.yml 用 35.0.0 + zipalign -P 16）保持同一版本。
+    buildToolsVersion '35.0.0'
 
     defaultConfig {
         applicationId "com.localvault"

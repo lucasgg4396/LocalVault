@@ -10,6 +10,7 @@ rem   3. 交互式 set /p 提示（只问缺的）
 rem
 rem local.properties 示例（Gradle 风格转义：冒号写 \: ，反斜杠写双写）：
 rem   sdk.dir=D\:\\zzflutter\\AndroidSdk
+rem   java.home=D\:\\AndroidBuildKit\\jdk\\jdk-17.0.2   （可省，见下方 JDK 查找顺序）
 rem   signing.keystore=H\:\\DevData\\android-release-sign\\lucas-release.jks
 rem   signing.alias=lucas-release
 rem   signing.storePassword=xxxx
@@ -35,6 +36,7 @@ set "LP=local.properties"
 set "K="
 set "V="
 set "SDK_DIR="
+set "JAVA_HOME_PROP="
 set "KEYSTORE=%~1"
 set "ALIAS=%~2"
 set "STORE_PWD=%~3"
@@ -63,7 +65,6 @@ rem ---------- 2. 选 build-tools（优先 35.0.0，与 CI 一致） ----------
 set "BT_DIR="
 for %%d in (
     "%SDK_DIR%\build-tools\35.0.0"
-    "%SDK_DIR%\build-tools\34.0.0"
     "%SDK_DIR%\build-tools\36.0.0"
     "%SDK_DIR%\build-tools\36.1.0"
 ) do if exist "%%~d\apksigner.bat" if not defined BT_DIR set "BT_DIR=%%~d"
@@ -75,14 +76,17 @@ echo [INFO] Android SDK  = %SDK_DIR%
 echo [INFO] Build-Tools  = %BT_DIR%
 
 rem ---------- 3. 固定 JAVA_HOME（apksigner 对宿主 JAVA_HOME 很敏感） ----------
+rem 查找顺序：环境变量 JAVA_HOME -> local.properties 的 java.home -> PATH 里的 javac
+rem 后两者用于兼容"环境变量已配置但当前终端是旧进程、读不到"的情况。
 set "JAVAC_PATH="
+if not defined JAVA_HOME if defined JAVA_HOME_PROP set "JAVA_HOME=%JAVA_HOME_PROP%"
 if not defined JAVA_HOME goto :findjdk
 if exist "%JAVA_HOME%\bin\java.exe" goto :jdkok
 
 :findjdk
 for /f "delims=" %%i in ('where javac 2^>nul') do if not defined JAVAC_PATH set "JAVAC_PATH=%%i"
 if not defined JAVAC_PATH (
-    echo [ERR] 找不到 JDK：JAVA_HOME 无效且 PATH 里没有 javac。
+    echo [ERR] 找不到 JDK：JAVA_HOME / java.home 均无效，且 PATH 里没有 javac。
     goto :err
 )
 for %%j in ("%JAVAC_PATH%") do set "JAVA_HOME=%%~dpj.."
@@ -198,6 +202,7 @@ rem 还原 Gradle 转义：\\ -> \ ，\: -> :
 set "V=%V:\\=\%"
 set "V=%V:\:=:%"
 if /i "%K%"=="sdk.dir"             if not defined SDK_DIR   set "SDK_DIR=%V%"
+if /i "%K%"=="java.home"           if not defined JAVA_HOME_PROP set "JAVA_HOME_PROP=%V%"
 if /i "%K%"=="signing.keystore"    if not defined KEYSTORE  set "KEYSTORE=%V%"
 if /i "%K%"=="signing.alias"       if not defined ALIAS     set "ALIAS=%V%"
 if /i "%K%"=="signing.storePassword" if not defined STORE_PWD set "STORE_PWD=%V%"
