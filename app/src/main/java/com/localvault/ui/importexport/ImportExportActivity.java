@@ -1,5 +1,6 @@
 package com.localvault.ui.importexport;
 
+import android.annotation.TargetApi;
 import android.app.AlertDialog;
 import android.content.ContentValues;
 import android.content.DialogInterface;
@@ -415,6 +416,7 @@ public class ImportExportActivity extends BaseActivity {
     }
 
     /** 直接写入默认目录 Download/LocalVault（Android 10+ 免权限）。 */
+    @TargetApi(Build.VERSION_CODES.Q)
     private void writeToDownloads(final boolean json, final List<VaultRecord> records,
                                   final VaultExporter.FieldMode mode, final FieldPolicy policy,
                                   final char[] password) {
