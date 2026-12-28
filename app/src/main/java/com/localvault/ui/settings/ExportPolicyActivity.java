@@ -16,11 +16,46 @@ import com.localvault.settings.FieldPolicy;
 import com.localvault.settings.Settings;
 import com.localvault.ui.BaseActivity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 导出字段加密策略：字段分为「默认加密的敏感字段」与「其余字段」两组。
+ *
+ * <p>导出弹框只区分明文/加密，加密时完全按本页勾选执行，
+ * 不再有“固定敏感字段”这一独立选项。</p>
+ */
 public class ExportPolicyActivity extends BaseActivity {
+
+    private static final int TYPE_HEADER = 0;
+    private static final int TYPE_FIELD = 1;
+
+    /** 列表行：分组标题或单个字段。 */
+    private static final class Row {
+        final int titleRes;
+        final int hintRes;
+        final String field;
+
+        Row(int titleRes, int hintRes) {
+            this.titleRes = titleRes;
+            this.hintRes = hintRes;
+            this.field = null;
+        }
+
+        Row(String field) {
+            this.titleRes = 0;
+            this.hintRes = 0;
+            this.field = field;
+        }
+
+        boolean isHeader() {
+            return field == null;
+        }
+    }
 
     private FieldPolicy policy;
     private Settings settings;
-    private final String[] fields = FieldPolicy.ALL_FIELDS;
+    private final List<Row> rows = new ArrayList<>();
     private PolicyAdapter adapter;
 
     @Override
@@ -30,9 +65,33 @@ public class ExportPolicyActivity extends BaseActivity {
         setTitle(R.string.field_encryption_policy);
         settings = VaultApp.get().settings();
         policy = settings.getFieldPolicy().copy();
+        buildRows();
         ListView list = findViewById(R.id.policy_list);
         adapter = new PolicyAdapter();
         list.setAdapter(adapter);
+    }
+
+    /** 分组依据固定为默认策略：默认加密的字段在前，其余在后。 */
+    private void buildRows() {
+        FieldPolicy defaults = FieldPolicy.defaults();
+        List<String> sensitive = new ArrayList<>();
+        List<String> others = new ArrayList<>();
+        for (String field : FieldPolicy.ALL_FIELDS) {
+            if (defaults.isEncrypted(field)) {
+                sensitive.add(field);
+            } else {
+                others.add(field);
+            }
+        }
+        rows.add(new Row(R.string.policy_section_sensitive,
+                R.string.policy_section_sensitive_hint));
+        for (String field : sensitive) {
+            rows.add(new Row(field));
+        }
+        rows.add(new Row(R.string.policy_section_other, R.string.policy_section_other_hint));
+        for (String field : others) {
+            rows.add(new Row(field));
+        }
     }
 
     private int labelFor(String field) {
@@ -89,6 +148,7 @@ public class ExportPolicyActivity extends BaseActivity {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_reset_policy) {
+            // 恢复默认即回到“敏感字段全加密、其余全明文”的初始分组勾选
             policy = FieldPolicy.defaults();
             settings.setFieldPolicy(policy);
             adapter.notifyDataSetChanged();
@@ -98,14 +158,15 @@ public class ExportPolicyActivity extends BaseActivity {
     }
 
     private final class PolicyAdapter extends BaseAdapter {
+
         @Override
         public int getCount() {
-            return fields.length;
+            return rows.size();
         }
 
         @Override
         public Object getItem(int position) {
-            return fields[position];
+            return rows.get(position);
         }
 
         @Override
@@ -114,14 +175,46 @@ public class ExportPolicyActivity extends BaseActivity {
         }
 
         @Override
-        public View getView(final int position, View convertView, ViewGroup parent) {
+        public int getViewTypeCount() {
+            return 2;
+        }
+
+        @Override
+        public int getItemViewType(int position) {
+            return rows.get(position).isHeader() ? TYPE_HEADER : TYPE_FIELD;
+        }
+
+        /** 分组标题不可点击，只有字段行参与勾选。 */
+        @Override
+        public boolean areAllItemsEnabled() {
+            return false;
+        }
+
+        @Override
+        public boolean isEnabled(int position) {
+            return !rows.get(position).isHeader();
+        }
+
+        @Override
+        public View getView(int position, View convertView, ViewGroup parent) {
+            Row row = rows.get(position);
+            if (row.isHeader()) {
+                View header = convertView;
+                if (header == null || header.findViewById(R.id.policy_section_title) == null) {
+                    header = getLayoutInflater().inflate(R.layout.item_policy_header, parent, false);
+                }
+                ((TextView) header.findViewById(R.id.policy_section_title)).setText(row.titleRes);
+                ((TextView) header.findViewById(R.id.policy_section_hint)).setText(row.hintRes);
+                return header;
+            }
+
             View view = convertView;
-            if (view == null) {
+            if (view == null || view.findViewById(R.id.policy_label) == null) {
                 view = getLayoutInflater().inflate(R.layout.item_policy, parent, false);
             }
             TextView label = view.findViewById(R.id.policy_label);
             final CheckBox check = view.findViewById(R.id.policy_check);
-            final String field = fields[position];
+            final String field = row.field;
             label.setText(labelFor(field));
             check.setChecked(policy.isEncrypted(field));
             view.setOnClickListener(new View.OnClickListener() {

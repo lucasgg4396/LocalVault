@@ -11,8 +11,24 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:actionBarStyle">@style/AppActionBar</item>
         <item name="android:actionBarTheme">@style/AppActionBarOverlay</item>
+        <item name="android:alertDialogTheme">@style/AppDialog</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
+    </style>
+
+    <!-- 统一弹窗样式：大圆角、无边框卡片，接近 iOS 的圆润观感。
+         文字与背景色都引用语义色，深色模式下自动适配。 -->
+    <style name="AppDialog" parent="android:style/Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowCloseOnTouchOutside">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+        <item name="android:colorBackground">@color/surface</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="android:windowMinWidthMajor">88%</item>
+        <item name="android:windowMinWidthMinor">94%</item>
     </style>
 
     <style name="AppActionBar" parent="android:Widget.Material.Light.ActionBar">

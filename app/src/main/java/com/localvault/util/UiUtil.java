@@ -4,10 +4,17 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.graphics.Color;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -26,11 +33,74 @@ public final class UiUtil {
     }
 
     public static void toast(Context context, int resId) {
-        Toast.makeText(context.getApplicationContext(), resId, Toast.LENGTH_SHORT).show();
+        toast(context, context.getString(resId));
     }
 
     public static void toast(Context context, String text) {
+        // 部分机型会把系统 Toast 固定显示在底部，容易被手掌遮挡，
+        // 因此前台页面统一改成页面顶部的悬浮提示条。
+        if (context instanceof Activity) {
+            Activity activity = (Activity) context;
+            if (!activity.isFinishing() && !activity.isDestroyed()) {
+                showTopBanner(activity, text);
+                return;
+            }
+        }
         Toast.makeText(context.getApplicationContext(), text, Toast.LENGTH_SHORT).show();
+    }
+
+    private static final String TAG_TOAST_BANNER = "localvault_toast_banner";
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+
+    private static void showTopBanner(final Activity activity, String text) {
+        View decorView = activity.getWindow().getDecorView();
+        if (!(decorView instanceof ViewGroup)) {
+            Toast.makeText(activity.getApplicationContext(), text, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        final ViewGroup decor = (ViewGroup) decorView;
+        View previous = decor.findViewWithTag(TAG_TOAST_BANNER);
+        if (previous != null) {
+            decor.removeView(previous);
+        }
+
+        final TextView banner = new TextView(activity);
+        banner.setText(text);
+        banner.setTextColor(Color.WHITE);
+        banner.setTextSize(13f);
+        banner.setGravity(Gravity.CENTER);
+        banner.setMaxLines(3);
+        banner.setEllipsize(TextUtils.TruncateAt.END);
+        banner.setBackgroundResource(R.drawable.bg_toast_banner);
+        banner.setPadding(dp(activity, 16), dp(activity, 10), dp(activity, 16), dp(activity, 10));
+        banner.setTag(TAG_TOAST_BANNER);
+        banner.setAlpha(0f);
+        int maxWidth = Math.round(activity.getResources().getDisplayMetrics().widthPixels * 0.88f);
+        banner.setMaxWidth(maxWidth);
+
+        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT);
+        params.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        params.topMargin = dp(activity, 100);
+        decor.addView(banner, params);
+        banner.animate().alpha(1f).setDuration(150).start();
+        MAIN_HANDLER.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (banner.getParent() != decor) {
+                    return;
+                }
+                banner.animate().alpha(0f).setDuration(200).withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (banner.getParent() == decor) {
+                            decor.removeView(banner);
+                        }
+                    }
+                }).start();
+            }
+        }, 1800);
     }
 
     public static int dp(Context context, int value) {

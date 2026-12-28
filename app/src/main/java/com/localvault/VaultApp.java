@@ -55,6 +55,11 @@ public class VaultApp extends Application implements Application.ActivityLifecyc
 
     private void scheduleAutoLock() {
         handler.removeCallbacks(autoLockRunnable);
+        // 默认密码模式：解锁无需输入，自动锁定只会让每次回到前台都重算一次 KDF，
+        // 并把任务栈重置回主页，因此不启用。
+        if (settings.isDefaultPasswordMode()) {
+            return;
+        }
         int seconds = settings.getAutoLockSeconds();
         if (seconds == Settings.AUTO_LOCK_NEVER) {
             return;

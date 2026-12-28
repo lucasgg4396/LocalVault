@@ -55,6 +55,7 @@ public class MainActivity extends BaseActivity {
     private LinearLayout categoryContainer;
     private HorizontalScrollView categoryScroll;
     private ImageButton filterButton;
+    private View passwordBanner;
 
     private List<VaultRecord> allRecords = new ArrayList<>();
     private final Set<String> selectedTags = new HashSet<>();
@@ -88,6 +89,7 @@ public class MainActivity extends BaseActivity {
         categoryContainer = findViewById(R.id.category_container);
         categoryScroll = findViewById(R.id.category_scroll);
         filterButton = findViewById(R.id.filter_tags);
+        passwordBanner = findViewById(R.id.password_banner);
         ListView list = findViewById(R.id.record_list);
 
         adapter = new RecordListAdapter(this);
@@ -113,6 +115,14 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 showTagFilter();
+            }
+        });
+
+        // 只有“去设置”按钮可点击，横幅本身不响应
+        findViewById(R.id.password_banner_action).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                openPasswordSetup();
             }
         });
 
@@ -147,7 +157,23 @@ public class MainActivity extends BaseActivity {
         if (!repository.isUnlocked()) {
             return;
         }
+        updatePasswordBanner();
         reload();
+    }
+
+    /** 未设置主密码时显示常驻提示横幅；设置完成后自动消失。 */
+    private void updatePasswordBanner() {
+        if (passwordBanner == null) {
+            return;
+        }
+        boolean show = VaultApp.get().settings().isDefaultPasswordMode();
+        passwordBanner.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    private void openPasswordSetup() {
+        Intent intent = new Intent(this, SettingsActivity.class);
+        intent.putExtra(SettingsActivity.EXTRA_OPEN_PASSWORD_DIALOG, true);
+        startActivity(intent);
     }
 
     @Override

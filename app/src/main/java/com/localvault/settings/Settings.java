@@ -16,6 +16,11 @@ public final class Settings {
     public static final String KEY_GENERATOR_LENGTH = "generator_length";
     public static final String KEY_THEME_MODE = "theme_mode";
     public static final String KEY_LANGUAGE = "language";
+    /** 仍在使用内置默认密码（用户尚未设置自己的主密码）。 */
+    public static final String KEY_DEFAULT_PASSWORD_MODE = "default_password_mode";
+    /** 导出目录（SAF 目录树 URI），为空表示使用默认的 Download/LocalVault。 */
+    public static final String KEY_EXPORT_TREE_URI = "export_tree_uri";
+    public static final String KEY_EXPORT_DIR_NAME = "export_dir_name";
 
     /** 立即锁定（切到后台即锁）。 */
     public static final int AUTO_LOCK_IMMEDIATE = 0;
@@ -103,6 +108,39 @@ public final class Settings {
 
     public void setThemeMode(int mode) {
         prefs.edit().putInt(KEY_THEME_MODE, mode).apply();
+    }
+
+    /** 是否仍在使用内置默认密码：为 true 时启动直接进入，不要求输入密码。 */
+    public boolean isDefaultPasswordMode() {
+        return prefs.getBoolean(KEY_DEFAULT_PASSWORD_MODE, false);
+    }
+
+    public void setDefaultPasswordMode(boolean value) {
+        prefs.edit().putBoolean(KEY_DEFAULT_PASSWORD_MODE, value).apply();
+    }
+
+    /** 自定义导出目录的目录树 URI；返回 null 表示使用默认目录。 */
+    public String getExportTreeUri() {
+        return prefs.getString(KEY_EXPORT_TREE_URI, null);
+    }
+
+    /** 自定义导出目录的展示名；返回 null 表示使用默认目录。 */
+    public String getExportDirName() {
+        return prefs.getString(KEY_EXPORT_DIR_NAME, null);
+    }
+
+    public void setExportTree(String uri, String name) {
+        prefs.edit()
+                .putString(KEY_EXPORT_TREE_URI, uri)
+                .putString(KEY_EXPORT_DIR_NAME, name)
+                .apply();
+    }
+
+    public void clearExportTree() {
+        prefs.edit()
+                .remove(KEY_EXPORT_TREE_URI)
+                .remove(KEY_EXPORT_DIR_NAME)
+                .apply();
     }
 
     /** 应用语言：LANG_SYSTEM / LANG_ZH / LANG_EN。 */

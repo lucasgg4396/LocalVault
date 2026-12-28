@@ -74,8 +74,7 @@
     <string name="import_failed">导入失败</string>
     <string name="file_read_failed">文件读取失败</string>
     <string name="export_all_plain">全部明文导出</string>
-    <string name="export_all_encrypted">所有敏感字段加密导出</string>
-    <string name="export_custom_policy">使用字段加密策略</string>
+    <string name="export_custom_policy">按字段加密策略加密</string>
     <string name="backup_password">备份密码</string>
     <string name="backup_password_hint">不填写则使用应用主登录密码加密导出</string>
     <string name="backup_password_required">输入备份密码以解密该文件</string>
@@ -111,6 +110,12 @@
     <string name="biometric_unavailable">此设备不支持安全的指纹解锁</string>
     <string name="biometric_failed">指纹验证失败</string>
     <string name="biometric_invalidated">指纹密钥已失效，请使用主密码解锁后重新启用</string>
+    <string name="biometric_disable_title">关闭指纹解锁</string>
+    <string name="biometric_disable_message">当前使用默认密码，关闭指纹后启动会直接进入系统。</string>
+    <string name="biometric_disable_verify">请输入当前主密码以确认关闭指纹解锁。</string>
+    <string name="biometric_default_password_title">指纹已开启，但仍在使用默认密码</string>
+    <string name="biometric_default_password_message">启动时若取消指纹验证，会直接用默认密码进入系统，指纹起不到保护作用。若要真正安全，请设置新的主密码。</string>
+    <string name="got_it">知道了</string>
     <string name="change_master_password">修改主密码</string>
     <string name="change_password_summary">用于派生 KEK，修改后无需重新加密数据</string>
     <string name="old_password">当前主密码</string>
@@ -194,6 +199,7 @@
     <string name="tap_to_copy">点击复制</string>
     <string name="website_open_hint">点击在浏览器中打开（应用本身不联网）</string>
     <string name="please_wait">请稍候…</string>
+    <string name="processing">处理中…</string>
     <string name="restore_defaults">恢复默认</string>
     <string name="verify_integrity">数据完整性验证</string>
     <string name="verify_integrity_summary">重新解密并校验全部记录的认证标签</string>
@@ -232,4 +238,38 @@
     <string name="import_section">导入</string>
     <string name="export_format_note">TXT 为 JSON Lines 格式，一行一条记录；两种格式都支持加密敏感字段。</string>
     <string name="import_note">支持本应用导出的 TXT / JSON 文件，导入前会显示预览并确认重复记录的处理方式。</string>
+
+    <!-- 默认密码模式 -->
+    <string name="entering_vault">正在进入…</string>
+    <string name="no_password_banner">未设置主密码，本机数据未受密码保护</string>
+    <string name="set_password">去设置</string>
+    <string name="set_master_password">设置主密码</string>
+    <string name="set_password_summary">当前使用内置默认密码，建议立即设置自己的密码</string>
+    <string name="default_password_is">当前默认密码：%1$s</string>
+    <string name="default_password_set_note">为方便快速进入，密码库使用内置默认密码（仅本机可见）。设置自己的密码后，下次进入需要输入密码。</string>
+    <string name="already_default_password">当前已在使用默认密码</string>
+    <string name="restore_default_password">恢复到默认密码</string>
+    <string name="restore_default_password_done">已恢复默认密码，下次启动无需输入密码</string>
+    <string name="enter_current_password">请先输入当前密码</string>
+
+    <!-- 导出弹框 -->
+    <string name="export_password_label">备份密码（可选）</string>
+    <string name="backup_password_hint_short">留空则使用主密码加密</string>
+    <string name="export_mode_plain_desc">密码、密钥等敏感字段会以明文写入文件，仅建议在可信设备上临时使用。</string>
+    <string name="export_mode_policy_desc">按「设置 → 导出字段加密策略」里勾选的规则加密，默认加密敏感字段。</string>
+    <!-- 导出字段加密策略页 -->
+    <string name="policy_page_note">仅影响导出文件；本地数据库始终整条记录加密。导出时按下面的勾选加密。</string>
+    <string name="policy_section_sensitive">敏感字段（默认加密）</string>
+    <string name="policy_section_sensitive_hint">密码、密钥、联系方式、安全问题、两步验证、备注等，取消勾选后导出为明文</string>
+    <string name="policy_section_other">其他字段（默认明文）</string>
+    <string name="policy_section_other_hint">主题、分类、网站、登录名等，勾选后导出为密文</string>
+
+    <!-- 导出目录 -->
+    <string name="export_directory">导出目录</string>
+    <string name="export_directory_default">Download/LocalVault（默认）</string>
+    <string name="export_directory_current">当前目录：%1$s\n导出的文件会直接保存到这里。</string>
+    <string name="choose_directory">重新选择</string>
+    <string name="export_saved_to">已导出到 %1$s/%2$s</string>
+    <string name="export_dir_invalid">导出目录权限已失效，请重新选择目录</string>
+    
 </resources>

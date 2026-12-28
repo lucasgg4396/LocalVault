@@ -17,4 +17,8 @@
     <color name="avatar_text">#8CBFEA</color>
     <color name="ripple">#26FFFFFF</color>
     <color name="error">#FF5252</color>
+    <color name="warning_bg">#4A3413</color>
+    <color name="warning_text">#FFD08A</color>
+    <color name="warning_stroke">#8A6420</color>
+    <color name="banner_action">#F08A3C</color>
 </resources>

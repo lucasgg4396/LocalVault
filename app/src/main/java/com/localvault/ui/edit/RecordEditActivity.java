@@ -50,6 +50,8 @@ public class RecordEditActivity extends BaseActivity {
     private VaultRepository repository;
     private VaultRecord record;
     private boolean isNew;
+    /** 保存中标记，避免重复点击保存生成重复记录。 */
+    private boolean saving;
 
     private EditText nameInput;
     private AutoCompleteTextView categoryInput;
@@ -345,6 +347,9 @@ public class RecordEditActivity extends BaseActivity {
     }
 
     private void save() {
+        if (saving) {
+            return;
+        }
         VaultRecord updated = collectRecord();
         if (!isPasswordValid(updated.password)) {
             refreshPasswordError();
@@ -355,11 +360,13 @@ public class RecordEditActivity extends BaseActivity {
             UiUtil.toast(this, R.string.name_required);
             return;
         }
+        saving = true;
         try {
             repository.saveRecord(updated);
             UiUtil.toast(this, R.string.record_saved);
             finish();
         } catch (Exception e) {
+            saving = false;
             UiUtil.toast(this, "保存失败：" + e.getMessage());
         }
     }

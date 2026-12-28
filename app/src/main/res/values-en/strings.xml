@@ -74,8 +74,7 @@
     <string name="import_failed">Import failed</string>
     <string name="file_read_failed">Failed to read file</string>
     <string name="export_all_plain">Export all as plaintext</string>
-    <string name="export_all_encrypted">Encrypt all sensitive fields</string>
-    <string name="export_custom_policy">Use field encryption policy</string>
+    <string name="export_custom_policy">Encrypt using field policy</string>
     <string name="backup_password">Backup password</string>
     <string name="backup_password_hint">Leave blank to encrypt the export with the app master password</string>
     <string name="backup_password_required">Enter the backup password to decrypt this file</string>
@@ -111,6 +110,12 @@
     <string name="biometric_unavailable">This device does not support secure fingerprint unlock</string>
     <string name="biometric_failed">Fingerprint verification failed</string>
     <string name="biometric_invalidated">Fingerprint key is invalidated. Unlock with the master password, then re-enable.</string>
+    <string name="biometric_disable_title">Turn off fingerprint unlock</string>
+    <string name="biometric_disable_message">The vault uses the default password, so launch goes straight in after turning this off.</string>
+    <string name="biometric_disable_verify">Enter your current master password to turn off fingerprint unlock.</string>
+    <string name="biometric_default_password_title">Fingerprint is on, but the default password is still in use</string>
+    <string name="biometric_default_password_message">If you cancel the fingerprint prompt at launch, the app enters directly with the default password, so fingerprint adds no protection. Set a new master password for real security.</string>
+    <string name="got_it">Got it</string>
     <string name="change_master_password">Change master password</string>
     <string name="change_password_summary">Used to derive the KEK; data is not re-encrypted after the change</string>
     <string name="old_password">Current master password</string>
@@ -194,6 +199,7 @@
     <string name="tap_to_copy">Tap to copy</string>
     <string name="website_open_hint">Tap to open in browser (the app itself does not access the internet)</string>
     <string name="please_wait">Please wait…</string>
+    <string name="processing">Processing…</string>
     <string name="restore_defaults">Restore defaults</string>
     <string name="verify_integrity">Data integrity verification</string>
     <string name="verify_integrity_summary">Re-decrypt and verify the authentication tag of every record</string>
@@ -232,4 +238,38 @@
     <string name="import_section">Import</string>
     <string name="export_format_note">TXT uses the JSON Lines format, one record per line. Both formats support encrypting sensitive fields.</string>
     <string name="import_note">Supports TXT / JSON files exported by this app. A preview and duplicate handling options are shown before importing.</string>
+
+    <!-- Default password mode -->
+    <string name="entering_vault">Entering…</string>
+    <string name="no_password_banner">No master password set; data is not protected by a password</string>
+    <string name="set_password">Set up</string>
+    <string name="set_master_password">Set master password</string>
+    <string name="set_password_summary">Using the built-in default password; set your own password now</string>
+    <string name="default_password_is">Current default password: %1$s</string>
+    <string name="default_password_set_note">For quick access, the vault uses a built-in default password (visible only on this device). After setting your own password, it will be required on next launch.</string>
+    <string name="already_default_password">Already using the default password</string>
+    <string name="restore_default_password">Restore default password</string>
+    <string name="restore_default_password_done">Default password restored; no password needed on next launch</string>
+    <string name="enter_current_password">Enter your current password first</string>
+
+    <!-- Export dialog -->
+    <string name="export_password_label">Backup password (optional)</string>
+    <string name="backup_password_hint_short">Leave blank to use master password</string>
+    <string name="export_mode_plain_desc">Passwords and other sensitive fields are written as plaintext. Use only temporarily on trusted devices.</string>
+    <string name="export_mode_policy_desc">Encrypts according to the checked fields in Settings → Export field encryption policy. Sensitive fields are checked by default.</string>
+    <!-- Export field policy page -->
+    <string name="policy_page_note">Affects export files only; the local database always encrypts whole records. Export encrypts exactly the fields checked below.</string>
+    <string name="policy_section_sensitive">Sensitive fields (encrypted by default)</string>
+    <string name="policy_section_sensitive_hint">Password, secret, contact info, security question, authenticator, notes… uncheck to export as plaintext</string>
+    <string name="policy_section_other">Other fields (plaintext by default)</string>
+    <string name="policy_section_other_hint">Topic, category, website, username… check to encrypt on export</string>
+
+    <!-- Export directory -->
+    <string name="export_directory">Export folder</string>
+    <string name="export_directory_default">Download/LocalVault (default)</string>
+    <string name="export_directory_current">Current folder: %1$s\nExported files are saved here directly.</string>
+    <string name="choose_directory">Choose again</string>
+    <string name="export_saved_to">Saved to %1$s/%2$s</string>
+    <string name="export_dir_invalid">Folder permission expired; please choose the folder again</string>
+    
 </resources>

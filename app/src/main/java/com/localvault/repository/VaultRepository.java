@@ -33,6 +33,14 @@ public final class VaultRepository {
         }
     }
 
+    /**
+     * 未设置主密码时使用的默认密码。
+     *
+     * <p>密码库仍然按正常流程派生 KEK、包装 DEK，只是密码由程序内置，
+     * 因此加密逻辑与格式完全不变；用户可在设置页随时替换为自己的密码。</p>
+     */
+    public static final String DEFAULT_MASTER_PASSWORD = "6666";
+
     private static final Comparator<VaultRecord> SORT = new Comparator<VaultRecord>() {
         @Override
         public int compare(VaultRecord a, VaultRecord b) {
@@ -338,6 +346,22 @@ public final class VaultRepository {
         if (!matches) {
             throw new VaultCryptoException("Current master password is incorrect");
         }
+        VaultKeyManager.changeMasterPassword(m, dek, newPassword);
+        SQLiteDatabase db = db();
+        db.beginTransaction();
+        try {
+            VaultMetaDao.save(db, m);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    /** 默认密码模式下设置主密码：旧密码无需用户输入，DEK 已在当前会话中。 */
+    public synchronized void setMasterPassword(char[] newPassword)
+            throws GeneralSecurityException, VaultLockedException {
+        requireUnlocked();
+        VaultMeta m = getMeta();
         VaultKeyManager.changeMasterPassword(m, dek, newPassword);
         SQLiteDatabase db = db();
         db.beginTransaction();

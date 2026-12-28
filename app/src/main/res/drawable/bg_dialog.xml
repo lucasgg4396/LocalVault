@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 弹窗容器：圆角卡片，配合透明窗口背景使用，替代系统方形对话框底 -->
+<!-- 统一弹窗背景：圆角卡片，浅色/深色由 @color/surface 自动切换 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
     <solid android:color="@color/surface" />
-    <corners android:radius="18dp" />
-    <stroke
-        android:width="1dp"
-        android:color="@color/divider" />
+    <corners android:radius="20dp" />
 </shape>

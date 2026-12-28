@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 横幅内的“去设置”按钮：橙色实心，和蓝色主按钮区分，更醒目 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/banner_action" />
+    <corners android:radius="16dp" />
+</shape>

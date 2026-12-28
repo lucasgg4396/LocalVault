@@ -12,7 +12,7 @@
         android:paddingLeft="6dp"
         android:paddingBottom="10dp"
         android:lineSpacingExtra="3dp"
-        android:text="@string/field_encryption_policy_summary"
+        android:text="@string/policy_page_note"
         android:textColor="@color/text_secondary"
         android:textSize="12sp" />
 

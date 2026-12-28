@@ -1,10 +1,15 @@
 package com.localvault.ui.importexport;
 
 import android.app.AlertDialog;
+import android.content.ContentValues;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
+import android.provider.DocumentsContract;
+import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
@@ -45,6 +50,8 @@ public class ImportExportActivity extends BaseActivity {
     private static final int REQ_OPEN = 1003;
     private static final int MAX_IMPORT_BYTES = 64 * 1024 * 1024;
     private static final int MAX_ERRORS_SHOWN = 5;
+    /** 默认导出目录：Download/LocalVault。 */
+    private static final String DEFAULT_EXPORT_DIR = "LocalVault";
 
     private VaultRepository repository;
     private Settings settings;
@@ -96,6 +103,7 @@ public class ImportExportActivity extends BaseActivity {
         final RadioGroup scopeGroup = view.findViewById(R.id.scope_group);
         final RadioGroup modeGroup = view.findViewById(R.id.mode_group);
         final TextView scopeDetail = view.findViewById(R.id.scope_detail);
+        final TextView modeDetail = view.findViewById(R.id.mode_detail);
         final EditText passwordInput = view.findViewById(R.id.backup_password);
         final View generatePassword = view.findViewById(R.id.generate_backup_password);
         final TextView note = view.findViewById(R.id.export_note);
@@ -117,7 +125,12 @@ public class ImportExportActivity extends BaseActivity {
                 boolean plaintext = modeId == R.id.mode_plain;
                 passwordInput.setVisibility(plaintext ? View.GONE : View.VISIBLE);
                 generatePassword.setVisibility(plaintext ? View.GONE : View.VISIBLE);
+                // 加密方式只剩一种，直接说明策略在哪配置
+                modeDetail.setText(plaintext ? R.string.export_mode_plain_desc
+                        : R.string.export_mode_policy_desc);
                 note.setText(plaintext ? R.string.plaintext_warning : R.string.export_encrypted_note);
+                note.setTextColor(getResources().getColor(
+                        plaintext ? R.color.error : R.color.text_secondary));
                 int scopeId = scopeGroup.getCheckedRadioButtonId();
                 if (scopeId == R.id.scope_category) {
                     scopeDetail.setText(dialogSelectedCategory == null
@@ -274,10 +287,8 @@ public class ImportExportActivity extends BaseActivity {
         if (modeId == R.id.mode_plain) {
             mode = VaultExporter.FieldMode.PLAINTEXT;
             policy = FieldPolicy.allPlaintext();
-        } else if (modeId == R.id.mode_sensitive) {
-            mode = VaultExporter.FieldMode.SENSITIVE;
-            policy = FieldPolicy.defaults();
         } else {
+            // 加密方式统一由「设置 → 导出字段加密策略」决定，弹框只区分明文/加密
             mode = VaultExporter.FieldMode.POLICY;
             policy = settings.getFieldPolicy();
         }
@@ -289,6 +300,12 @@ public class ImportExportActivity extends BaseActivity {
             return;
         }
         if (password.isEmpty()) {
+            if (settings.isDefaultPasswordMode()) {
+                // 默认密码模式下同样有密码（内置默认值），直接用它加密导出，不再弹提示
+                beginExport(json, records, mode, policy,
+                        VaultRepository.DEFAULT_MASTER_PASSWORD.toCharArray(), dialog);
+                return;
+            }
             // 未填写备份密码：提示改用应用主登录密码，并要求输入主密码确认
             dialog.dismiss();
             promptMasterPassword(json, records, mode, policy);
@@ -361,21 +378,168 @@ public class ImportExportActivity extends BaseActivity {
     private void beginExport(boolean json, List<VaultRecord> records,
                              VaultExporter.FieldMode mode, FieldPolicy policy,
                              char[] password, AlertDialog dialog) {
+        if (dialog != null) {
+            dialog.dismiss();
+        }
+        String tree = settings.getExportTreeUri();
+        if (tree != null) {
+            writeToTree(Uri.parse(tree), json, records, mode, policy, password);
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            // Android 10+ 可免权限直接写入公共 Download/LocalVault
+            writeToDownloads(json, records, mode, policy, password);
+            return;
+        }
+        // Android 10 以下无法免权限写公共目录，退回系统保存对话框
         pendingExportRecords = records;
         pendingMode = mode;
         pendingPolicy = policy;
         pendingPassword = password;
         pendingJson = json;
-
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date());
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType(json ? "application/json" : "text/plain");
+        intent.setType(mimeOf(json));
         intent.putExtra(Intent.EXTRA_TITLE, "vault-" + stamp + (json ? ".json" : ".txt"));
-        if (dialog != null) {
-            dialog.dismiss();
-        }
         startActivityForResult(intent, json ? REQ_CREATE_JSON : REQ_CREATE_TXT);
+    }
+
+    private String exportFileName(boolean json) {
+        String stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date());
+        return "vault-" + stamp + (json ? ".json" : ".txt");
+    }
+
+    private static String mimeOf(boolean json) {
+        return json ? "application/json" : "text/plain";
+    }
+
+    /** 直接写入默认目录 Download/LocalVault（Android 10+ 免权限）。 */
+    private void writeToDownloads(final boolean json, final List<VaultRecord> records,
+                                  final VaultExporter.FieldMode mode, final FieldPolicy policy,
+                                  final char[] password) {
+        final String name = exportFileName(json);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                Uri uri = null;
+                try {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    values.put(MediaStore.MediaColumns.MIME_TYPE, mimeOf(json));
+                    values.put(MediaStore.MediaColumns.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/" + DEFAULT_EXPORT_DIR);
+                    values.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) {
+                        throw new java.io.IOException("Cannot create file");
+                    }
+                    writeInto(uri, json, records, mode, policy, password);
+                    ContentValues done = new ContentValues();
+                    done.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    getContentResolver().update(uri, done, null, null);
+                    final String message = getString(R.string.export_saved_to,
+                            Environment.DIRECTORY_DOWNLOADS + "/" + DEFAULT_EXPORT_DIR, name);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            UiUtil.toast(ImportExportActivity.this, message);
+                        }
+                    });
+                } catch (final Exception e) {
+                    if (uri != null) {
+                        getContentResolver().delete(uri, null, null);
+                    }
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            UiUtil.toast(ImportExportActivity.this,
+                                    getString(R.string.export_failed) + ": " + e.getMessage());
+                        }
+                    });
+                } finally {
+                    Bytes.zero(password);
+                }
+            }
+        }).start();
+    }
+
+    /** 直接写入用户选择的目录（SAF 目录树）。 */
+    private void writeToTree(final Uri treeUri, final boolean json, final List<VaultRecord> records,
+                             final VaultExporter.FieldMode mode, final FieldPolicy policy,
+                             final char[] password) {
+        if (!hasWritePermission(treeUri)) {
+            settings.clearExportTree();
+            Bytes.zero(password);
+            UiUtil.toast(this, R.string.export_dir_invalid);
+            return;
+        }
+        final String name = exportFileName(json);
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    Uri parent = DocumentsContract.buildDocumentUriUsingTree(treeUri,
+                            DocumentsContract.getTreeDocumentId(treeUri));
+                    Uri fileUri = DocumentsContract.createDocument(getContentResolver(), parent,
+                            mimeOf(json), name);
+                    if (fileUri == null) {
+                        throw new java.io.IOException("Cannot create file");
+                    }
+                    writeInto(fileUri, json, records, mode, policy, password);
+                    final String message = getString(R.string.export_saved_to,
+                            settings.getExportDirName(), name);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            UiUtil.toast(ImportExportActivity.this, message);
+                        }
+                    });
+                } catch (final Exception e) {
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            UiUtil.toast(ImportExportActivity.this,
+                                    getString(R.string.export_failed) + ": " + e.getMessage());
+                        }
+                    });
+                } finally {
+                    Bytes.zero(password);
+                }
+            }
+        }).start();
+    }
+
+    private void writeInto(Uri uri, boolean json, List<VaultRecord> records,
+                           VaultExporter.FieldMode mode, FieldPolicy policy, char[] password)
+            throws Exception {
+        OutputStream os = null;
+        Writer writer = null;
+        try {
+            os = getContentResolver().openOutputStream(uri, "wt");
+            if (os == null) {
+                throw new java.io.IOException("Cannot open output");
+            }
+            writer = new OutputStreamWriter(os, Bytes.UTF8);
+            if (json) {
+                VaultExporter.exportJson(writer, records, mode, policy, password);
+            } else {
+                VaultExporter.exportTxt(writer, records, mode, policy, password);
+            }
+            writer.flush();
+        } finally {
+            closeQuietly(writer);
+            closeQuietly(os);
+        }
+    }
+
+    private boolean hasWritePermission(Uri treeUri) {
+        for (android.content.UriPermission permission : getContentResolver().getPersistedUriPermissions()) {
+            if (permission.getUri().equals(treeUri) && permission.isWritePermission()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void performExport(final Uri uri, final boolean json) {
@@ -437,7 +601,32 @@ public class ImportExportActivity extends BaseActivity {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("*/*");
+        Uri initial = initialDirectoryUri();
+        if (initial != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initial);
+        }
         startActivityForResult(intent, REQ_OPEN);
+    }
+
+    /** 文件选择器的初始位置：优先指向用户设置的导出目录，否则指向 Download/LocalVault。 */
+    private Uri initialDirectoryUri() {
+        String tree = settings.getExportTreeUri();
+        if (tree != null) {
+            try {
+                Uri treeUri = Uri.parse(tree);
+                return DocumentsContract.buildDocumentUriUsingTree(treeUri,
+                        DocumentsContract.getTreeDocumentId(treeUri));
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        try {
+            return DocumentsContract.buildDocumentUri(
+                    "com.android.externalstorage.documents",
+                    "primary:" + Environment.DIRECTORY_DOWNLOADS + "/" + DEFAULT_EXPORT_DIR);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private void handleImport(final Uri uri) {

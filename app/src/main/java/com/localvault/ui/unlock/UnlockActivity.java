@@ -51,6 +51,9 @@ public class UnlockActivity extends BaseActivity {
     private boolean busy;
     private int failedAttempts;
     private boolean biometricInProgress;
+    /** 默认密码模式：启动时用内置默认密码自动解锁，不要求输入。 */
+    private boolean defaultMode;
+    private boolean paused;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -76,20 +79,23 @@ public class UnlockActivity extends BaseActivity {
         subtitle = findViewById(R.id.unlock_subtitle);
         createHint = findViewById(R.id.create_hint);
 
-        createMode = !repository.hasVault();
+        bindListeners();
 
-        if (createMode) {
-            subtitle.setText(R.string.create_vault);
-            confirmInput.setVisibility(View.VISIBLE);
-            createHint.setVisibility(View.VISIBLE);
-            primaryButton.setText(R.string.create_vault);
-            passwordInput.setImeOptions(EditorInfo.IME_ACTION_NEXT);
-            confirmInput.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        } else {
-            subtitle.setText(R.string.unlock_title);
-            primaryButton.setText(R.string.unlock);
+        if (!repository.hasVault()) {
+            // 首次启动：用内置默认密码静默建库后直接进入，不再强制用户设置密码
+            startDefaultVaultCreation();
+            return;
         }
 
+        defaultMode = settings.isDefaultPasswordMode();
+        if (defaultMode) {
+            applyAutoEnterUi();
+        } else {
+            applyUnlockUi();
+        }
+    }
+
+    private void bindListeners() {
         primaryButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -124,9 +130,86 @@ public class UnlockActivity extends BaseActivity {
         });
     }
 
+    /** 正常解锁界面（已有主密码）。 */
+    private void applyUnlockUi() {
+        createMode = false;
+        defaultMode = false;
+        subtitle.setText(R.string.unlock_title);
+        primaryButton.setText(R.string.unlock);
+        primaryButton.setVisibility(View.VISIBLE);
+        passwordInput.setVisibility(View.VISIBLE);
+        confirmInput.setVisibility(View.GONE);
+        createHint.setVisibility(View.GONE);
+        passwordError.setVisibility(View.GONE);
+    }
+
+    /** 手动创建密码库界面：仅在默认密码建库失败时兜底使用。 */
+    private void applyCreateUi() {
+        createMode = true;
+        defaultMode = false;
+        subtitle.setText(R.string.create_vault);
+        primaryButton.setText(R.string.create_vault);
+        primaryButton.setVisibility(View.VISIBLE);
+        passwordInput.setVisibility(View.VISIBLE);
+        confirmInput.setVisibility(View.VISIBLE);
+        createHint.setVisibility(View.VISIBLE);
+        passwordInput.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        confirmInput.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        setBusy(false);
+    }
+
+    /** 默认密码模式：隐藏全部输入控件，由程序自动解锁。 */
+    private void applyAutoEnterUi() {
+        createMode = false;
+        subtitle.setText(R.string.entering_vault);
+        passwordInput.setVisibility(View.GONE);
+        confirmInput.setVisibility(View.GONE);
+        passwordError.setVisibility(View.GONE);
+        primaryButton.setVisibility(View.GONE);
+        createHint.setVisibility(View.GONE);
+    }
+
+    private void startDefaultVaultCreation() {
+        defaultMode = true;
+        applyAutoEnterUi();
+        setBusy(true);
+        final char[] chars = VaultRepository.DEFAULT_MASTER_PASSWORD.toCharArray();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    repository.createVault(chars);
+                    Bytes.zero(chars);
+                    settings.setDefaultPasswordMode(true);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            setBusy(false);
+                            if (!paused) {
+                                goHome();
+                            }
+                        }
+                    });
+                } catch (final Exception e) {
+                    Bytes.zero(chars);
+                    settings.setDefaultPasswordMode(false);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            // 兜底：退回手动创建界面，不让用户卡在空白页
+                            applyCreateUi();
+                            UiUtil.toast(UnlockActivity.this, "创建失败：" + e.getMessage());
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        paused = false;
         if (busy) {
             return;
         }
@@ -134,22 +217,64 @@ public class UnlockActivity extends BaseActivity {
             goHome();
             return;
         }
-        if (!createMode) {
-            boolean show = settings.isBiometricEnabled()
-                    && biometricKeyManager.isBiometricAvailable()
-                    && biometricKeyManager.hasWrapping();
-            biometricButton.setVisibility(show ? View.VISIBLE : View.GONE);
+        boolean showBiometric = !createMode && settings.isBiometricEnabled()
+                && biometricKeyManager.isBiometricAvailable()
+                && biometricKeyManager.hasWrapping();
+        biometricButton.setVisibility(showBiometric ? View.VISIBLE : View.GONE);
+        if (showBiometric && !biometricInProgress) {
             // 已开启指纹时，打开或回到应用默认直接发起指纹解锁
-            if (show && !biometricInProgress) {
-                unlockWithBiometric();
-            }
+            unlockWithBiometric();
+            return;
+        }
+        if (defaultMode) {
+            unlockWithDefaultPassword();
         }
     }
 
     @Override
     protected void onPause() {
+        paused = true;
         super.onPause();
         unlocker.cancel();
+    }
+
+    /** 默认密码模式下的自动解锁；默认密码已失效时退回手动输入界面。 */
+    private void unlockWithDefaultPassword() {
+        if (busy) {
+            return;
+        }
+        setBusy(true);
+        final char[] chars = VaultRepository.DEFAULT_MASTER_PASSWORD.toCharArray();
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    repository.unlock(chars);
+                    Bytes.zero(chars);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            setBusy(false);
+                            if (!paused) {
+                                goHome();
+                            }
+                        }
+                    });
+                } catch (final GeneralSecurityException e) {
+                    Bytes.zero(chars);
+                    // 密码已被改成别的值：清掉默认密码标记，避免每次启动都白算一次 KDF
+                    settings.setDefaultPasswordMode(false);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            setBusy(false);
+                            applyUnlockUi();
+                            UiUtil.toast(UnlockActivity.this, R.string.wrong_password);
+                        }
+                    });
+                }
+            }
+        }).start();
     }
 
     private void setBusy(boolean value) {
@@ -222,6 +347,7 @@ public class UnlockActivity extends BaseActivity {
                 try {
                     repository.createVault(chars);
                     Bytes.zero(chars);
+                    settings.setDefaultPasswordMode(false);
                     runOnUiThread(new Runnable() {
                         @Override
                         public void run() {
@@ -297,6 +423,9 @@ public class UnlockActivity extends BaseActivity {
         } catch (GeneralSecurityException e) {
             disableBiometric();
             UiUtil.toast(this, R.string.biometric_invalidated);
+            if (defaultMode) {
+                unlockWithDefaultPassword();
+            }
             return;
         }
         setBusy(true);
@@ -312,6 +441,10 @@ public class UnlockActivity extends BaseActivity {
                     public void onCancel(String message) {
                         biometricInProgress = false;
                         setBusy(false);
+                        // 默认密码模式：取消指纹后直接用默认密码进入，不再要求输入
+                        if (defaultMode && !paused) {
+                            unlockWithDefaultPassword();
+                        }
                     }
 
                     @Override
@@ -351,6 +484,9 @@ public class UnlockActivity extends BaseActivity {
                             setBusy(false);
                             UiUtil.toast(UnlockActivity.this,
                                     invalidated ? R.string.biometric_invalidated : R.string.biometric_failed);
+                            if (defaultMode && !paused) {
+                                unlockWithDefaultPassword();
+                            }
                         }
                     });
                 }

@@ -13,6 +13,11 @@
     <color name="divider">#E3E7EC</color>
     <!-- 标题栏底部结构线 / 描边按钮边框，比行间线略明显一档 -->
     <color name="divider_strong">#D6DCE3</color>
+    <!-- 安全提示横幅：更醒目的琥珀色 + 描边，确保用户不会忽略 -->
+    <color name="warning_bg">#FFE3B5</color>
+    <color name="warning_text">#7A3C00</color>
+    <color name="warning_stroke">#F0A94B</color>
+    <color name="banner_action">#E07A1F</color>
     <color name="chip_bg">#E7EEF5</color>
     <color name="avatar_bg">#DCE9F5</color>
     <color name="avatar_text">#1F5B8A</color>
