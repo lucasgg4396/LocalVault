@@ -106,10 +106,10 @@ public final class SearchManager {
 
     private static String buildText(VaultRecord r) {
         StringBuilder sb = new StringBuilder(256);
-        append(sb, r.name);
+        append(sb, r.topic);
         append(sb, r.app);
         append(sb, r.website);
-        append(sb, r.username);
+        append(sb, r.loginName);
         append(sb, r.phone);
         append(sb, r.email);
         append(sb, r.recoveryEmail);

@@ -19,6 +19,13 @@
     <color name="warning_stroke">#F0A94B</color>
     <color name="banner_action">#E07A1F</color>
     <color name="chip_bg">#E7EEF5</color>
+    <!-- 详情页顶部分类：小圆角、低调灰蓝，与标签的暖色胶囊区分 -->
+    <color name="chip_category_bg">#EDF1F6</color>
+    <color name="chip_category_stroke">#DCE3EC</color>
+    <color name="chip_category_text">#566577</color>
+    <!-- 标签：苹果风格的暖橙，仅作信息展示，不暗示可点击 -->
+    <color name="chip_tag_bg">#FFF1DD</color>
+    <color name="chip_tag_text">#C97A00</color>
     <color name="avatar_bg">#DCE9F5</color>
     <color name="avatar_text">#1F5B8A</color>
     <!-- 通用触摸反馈色（约 8% 主色） -->

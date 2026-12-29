@@ -15,10 +15,10 @@ public final class VaultRecord {
 
     public String id;
     public String category;
-    public String name;
+    public String topic;
     public String app;
     public String website;
-    public String username;
+    public String loginName;
     public String password;
     public String secret;
     public String phone;
@@ -42,10 +42,10 @@ public final class VaultRecord {
         long now = System.currentTimeMillis();
         this.id = UUID.randomUUID().toString();
         this.category = "";
-        this.name = "";
+        this.topic = "";
         this.app = "";
         this.website = "";
-        this.username = "";
+        this.loginName = "";
         this.password = "";
         this.secret = "";
         this.phone = "";
@@ -67,14 +67,14 @@ public final class VaultRecord {
     }
 
     public String displayName() {
-        if (name != null && !name.trim().isEmpty()) {
-            return name.trim();
+        if (topic != null && !topic.trim().isEmpty()) {
+            return topic.trim();
         }
         if (website != null && !website.trim().isEmpty()) {
             return website.trim();
         }
-        if (username != null && !username.trim().isEmpty()) {
-            return username.trim();
+        if (loginName != null && !loginName.trim().isEmpty()) {
+            return loginName.trim();
         }
         return "未命名主题";
     }
@@ -95,8 +95,8 @@ public final class VaultRecord {
 
     /** 列表第三行：用户名 / 邮箱。 */
     public String accountLine() {
-        if (username != null && !username.trim().isEmpty()) {
-            return username.trim();
+        if (loginName != null && !loginName.trim().isEmpty()) {
+            return loginName.trim();
         }
         if (email != null && !email.trim().isEmpty()) {
             return email.trim();
@@ -127,10 +127,10 @@ public final class VaultRecord {
     public VaultRecord shallowCopyWithNewId() {
         VaultRecord r = new VaultRecord();
         r.category = category;
-        r.name = name;
+        r.topic = topic;
         r.app = app;
         r.website = website;
-        r.username = username;
+        r.loginName = loginName;
         r.password = password;
         r.secret = secret;
         r.phone = phone;

@@ -10,9 +10,9 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingLeft="16dp"
-        android:paddingTop="12dp"
+        android:paddingTop="4dp"
         android:paddingRight="16dp"
-        android:paddingBottom="32dp">
+        android:paddingBottom="16dp">
 
         <TextView
             style="@style/SectionTitle"
@@ -22,12 +22,23 @@
 
             <TextView
                 style="@style/FieldLabel"
-                android:text="@string/name" />
+                android:text="@string/topic" />
 
             <EditText
-                android:id="@+id/edit_name"
+                android:id="@+id/edit_topic"
                 style="@style/InputField"
-                android:hint="@string/name"
+                android:hint="@string/topic"
+                android:inputType="text"
+                android:maxLines="1" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/login_name" />
+
+            <EditText
+                android:id="@+id/edit_login_name"
+                style="@style/InputField"
+                android:hint="@string/login_name"
                 android:inputType="text"
                 android:maxLines="1" />
 
@@ -42,6 +53,158 @@
                 android:hint="@string/category_hint"
                 android:inputType="text"
                 android:maxLines="1" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/tags" />
+
+            <com.localvault.ui.widget.FlowLayout
+                android:id="@+id/tag_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" />
+
+            <EditText
+                android:id="@+id/edit_tags"
+                style="@style/InputField"
+                android:layout_marginTop="4dp"
+                android:hint="@string/tags_input_hint"
+                android:imeOptions="actionDone"
+                android:inputType="text"
+                android:maxLines="1" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/notes" />
+
+            <EditText
+                android:id="@+id/edit_notes"
+                style="@style/InputField"
+                android:gravity="top"
+                android:inputType="textMultiLine"
+                android:maxLines="12"
+                android:minLines="3"
+                android:scrollbars="vertical" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/edit_section_security" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/FieldLabel"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/password" />
+
+                <Button
+                    android:id="@+id/generate_password"
+                    style="@style/SecondaryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="12dp"
+                    android:paddingRight="12dp"
+                    android:text="@string/generate"
+                    android:textSize="11sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/edit_password"
+                    style="@style/InputField"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:hint="@string/password"
+                    android:importantForAutofill="no"
+                    android:inputType="textPassword"
+                    android:maxLines="1" />
+
+                <ImageButton
+                    android:id="@+id/toggle_password"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_marginLeft="6dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/show_password"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_eye_off" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/edit_password_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textColor="@color/error"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/password_chars_hint"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp" />
+
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/secret_key" />
+
+            <EditText
+                android:id="@+id/edit_secret"
+                style="@style/InputField"
+                android:gravity="top"
+                android:hint="@string/secret_key"
+                android:importantForAutofill="no"
+                android:inputType="textMultiLine|textVisiblePassword"
+                android:maxLines="4" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/custom_fields" />
+
+        <LinearLayout style="@style/Card">
+
+            <LinearLayout
+                android:id="@+id/custom_fields_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Button
+                android:id="@+id/add_custom_field"
+                style="@style/SecondaryButton"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginTop="4dp"
+                android:minWidth="0dp"
+                android:paddingLeft="16dp"
+                android:paddingRight="16dp"
+                android:text="@string/add_custom_field"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/SectionTitle"
+            android:text="@string/edit_section_source" />
+
+        <LinearLayout style="@style/Card">
 
             <TextView
                 style="@style/FieldLabel"
@@ -64,86 +227,6 @@
                 android:hint="@string/website"
                 android:inputType="textUri"
                 android:maxLines="1" />
-
-            <TextView
-                style="@style/FieldLabel"
-                android:text="@string/username" />
-
-            <EditText
-                android:id="@+id/edit_username"
-                style="@style/InputField"
-                android:inputType="text"
-                android:maxLines="1" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/SectionTitle"
-            android:text="@string/edit_section_security" />
-
-        <LinearLayout style="@style/Card">
-
-            <TextView
-                style="@style/FieldLabel"
-                android:text="@string/password" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <EditText
-                    android:id="@+id/edit_password"
-                    style="@style/InputField"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:hint="@string/password"
-                    android:importantForAutofill="no"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
-
-                <Button
-                    android:id="@+id/generate_password"
-                    style="@style/SecondaryButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="48dp"
-                    android:layout_marginLeft="8dp"
-                    android:minWidth="0dp"
-                    android:paddingLeft="16dp"
-                    android:paddingRight="16dp"
-                    android:text="@string/generate"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/edit_password_error"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:textColor="@color/error"
-                android:textSize="12sp"
-                android:visibility="gone" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/password_chars_hint"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
-
-            <TextView
-                style="@style/FieldLabel"
-                android:text="@string/secret_key" />
-
-            <EditText
-                android:id="@+id/edit_secret"
-                style="@style/InputField"
-                android:gravity="top"
-                android:hint="@string/secret_key"
-                android:importantForAutofill="no"
-                android:inputType="textMultiLine|textVisiblePassword"
-                android:maxLines="4" />
         </LinearLayout>
 
         <TextView
@@ -278,56 +361,7 @@
                 android:id="@+id/edit_status"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="48dp" />
-
-            <TextView
-                style="@style/FieldLabel"
-                android:text="@string/notes" />
-
-            <EditText
-                android:id="@+id/edit_notes"
-                style="@style/InputField"
-                android:gravity="top"
-                android:inputType="textMultiLine"
-                android:maxLines="12"
-                android:minLines="3"
-                android:scrollbars="vertical" />
-
-            <TextView
-                style="@style/FieldLabel"
-                android:text="@string/tags" />
-
-            <EditText
-                android:id="@+id/edit_tags"
-                style="@style/InputField"
-                android:hint="@string/tags_hint"
-                android:inputType="text"
-                android:maxLines="1" />
-        </LinearLayout>
-
-        <TextView
-            style="@style/SectionTitle"
-            android:text="@string/custom_fields" />
-
-        <LinearLayout style="@style/Card">
-
-            <LinearLayout
-                android:id="@+id/custom_fields_container"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <Button
-                android:id="@+id/add_custom_field"
-                style="@style/SecondaryButton"
-                android:layout_width="wrap_content"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
-                android:minWidth="0dp"
-                android:paddingLeft="16dp"
-                android:paddingRight="16dp"
-                android:text="@string/add_custom_field"
-                android:textSize="13sp" />
+                android:minHeight="44dp" />
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

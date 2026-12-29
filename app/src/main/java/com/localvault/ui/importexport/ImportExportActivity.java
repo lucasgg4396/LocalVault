@@ -179,7 +179,7 @@ public class ImportExportActivity extends BaseActivity {
         final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(json ? R.string.export_json : R.string.export_txt)
                 .setView(view)
-                .setPositiveButton(R.string.export_txt, null)
+                .setPositiveButton(json ? R.string.export_json : R.string.export_txt, null)
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         dialog.setOnShowListener(new DialogInterface.OnShowListener() {
@@ -402,13 +402,14 @@ public class ImportExportActivity extends BaseActivity {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(mimeOf(json));
-        intent.putExtra(Intent.EXTRA_TITLE, "vault-" + stamp + (json ? ".json" : ".txt"));
+        intent.putExtra(Intent.EXTRA_TITLE, VaultExporter.exportFileName(
+                json, password != null && password.length > 0, stamp));
         startActivityForResult(intent, json ? REQ_CREATE_JSON : REQ_CREATE_TXT);
     }
 
-    private String exportFileName(boolean json) {
+    private String exportFileName(boolean json, boolean encrypted) {
         String stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date());
-        return "vault-" + stamp + (json ? ".json" : ".txt");
+        return VaultExporter.exportFileName(json, encrypted, stamp);
     }
 
     private static String mimeOf(boolean json) {
@@ -420,7 +421,7 @@ public class ImportExportActivity extends BaseActivity {
     private void writeToDownloads(final boolean json, final List<VaultRecord> records,
                                   final VaultExporter.FieldMode mode, final FieldPolicy policy,
                                   final char[] password) {
-        final String name = exportFileName(json);
+        final String name = exportFileName(json, password != null && password.length > 0);
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -476,7 +477,7 @@ public class ImportExportActivity extends BaseActivity {
             UiUtil.toast(this, R.string.export_dir_invalid);
             return;
         }
-        final String name = exportFileName(json);
+        final String name = exportFileName(json, password != null && password.length > 0);
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -858,7 +859,7 @@ public class ImportExportActivity extends BaseActivity {
             final int index = i;
             VaultRecord target = existing.get(dup);
             String message = getString(R.string.import_conflict_detail, target.displayName())
-                    + "\n\n" + getString(R.string.name) + ": " + incoming.displayName();
+                    + "\n\n" + getString(R.string.topic) + ": " + incoming.displayName();
             new AlertDialog.Builder(this)
                     .setTitle(R.string.import_conflicts)
                     .setMessage(message)

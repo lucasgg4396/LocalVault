@@ -22,7 +22,7 @@ public final class VaultImporter {
     public static final int MAX_SUPPORTED_VERSION = VaultExporter.FORMAT_VERSION;
 
     private static final String[] STRING_FIELDS = {
-            "name", "category", "app", "website", "username", "password", "secret", "phone",
+            "topic", "category", "app", "website", "loginName", "password", "secret", "phone",
             "email", "recoveryEmail", "recoveryPhone", "securityQuestion", "securityAnswer",
             "twoFactor", "twoFactorSecret", "twoFactorRecovery", "status", "registeredAt", "notes"
     };
@@ -190,8 +190,7 @@ public final class VaultImporter {
         record.id = id;
 
         for (String field : STRING_FIELDS) {
-            String value = readStringField(o, field, id, key);
-            setField(record, field, value);
+            setField(record, field, readStringField(o, field, id, key));
         }
 
         Object tags = o.opt("tags");
@@ -282,8 +281,8 @@ public final class VaultImporter {
 
     private static void setField(VaultRecord r, String field, String value) {
         switch (field) {
-            case "name":
-                r.name = value;
+            case "topic":
+                r.topic = value;
                 break;
             case "category":
                 r.category = value;
@@ -294,8 +293,8 @@ public final class VaultImporter {
             case "website":
                 r.website = value;
                 break;
-            case "username":
-                r.username = value;
+            case "loginName":
+                r.loginName = value;
                 break;
             case "password":
                 r.password = value;

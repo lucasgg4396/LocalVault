@@ -5,11 +5,13 @@ import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.CheckBox;
@@ -26,6 +28,8 @@ import com.localvault.model.CustomField;
 import com.localvault.model.VaultRecord;
 import com.localvault.repository.VaultRepository;
 import com.localvault.ui.BaseActivity;
+import com.localvault.ui.widget.FlowLayout;
+import com.localvault.util.TagUtils;
 import com.localvault.util.UiUtil;
 
 import org.json.JSONException;
@@ -53,11 +57,11 @@ public class RecordEditActivity extends BaseActivity {
     /** 保存中标记，避免重复点击保存生成重复记录。 */
     private boolean saving;
 
-    private EditText nameInput;
+    private EditText topicInput;
     private AutoCompleteTextView categoryInput;
     private EditText appInput;
     private EditText websiteInput;
-    private EditText usernameInput;
+    private EditText loginNameInput;
     private EditText passwordInput;
     private TextView passwordError;
     private EditText secretInput;
@@ -74,6 +78,8 @@ public class RecordEditActivity extends BaseActivity {
     private Spinner statusInput;
     private EditText notesInput;
     private EditText tagsInput;
+    private FlowLayout tagContainer;
+    private final List<String> editTags = new ArrayList<>();
     private LinearLayout customContainer;
 
     private String initialSignature;
@@ -181,11 +187,11 @@ public class RecordEditActivity extends BaseActivity {
     }
 
     private void bindViews() {
-        nameInput = findViewById(R.id.edit_name);
+        topicInput = findViewById(R.id.edit_topic);
         categoryInput = findViewById(R.id.edit_category);
         appInput = findViewById(R.id.edit_app);
         websiteInput = findViewById(R.id.edit_website);
-        usernameInput = findViewById(R.id.edit_username);
+        loginNameInput = findViewById(R.id.edit_login_name);
         passwordInput = findViewById(R.id.edit_password);
         passwordError = findViewById(R.id.edit_password_error);
         secretInput = findViewById(R.id.edit_secret);
@@ -202,15 +208,118 @@ public class RecordEditActivity extends BaseActivity {
         statusInput = findViewById(R.id.edit_status);
         notesInput = findViewById(R.id.edit_notes);
         tagsInput = findViewById(R.id.edit_tags);
+        tagContainer = findViewById(R.id.tag_container);
+        setupTagInput();
         customContainer = findViewById(R.id.custom_fields_container);
+        ImageButton togglePassword = findViewById(R.id.toggle_password);
+        togglePassword.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                togglePasswordVisibility((ImageButton) v);
+            }
+        });
+    }
+
+    private void togglePasswordVisibility(ImageButton button) {
+        boolean visible = !(passwordInput.getTransformationMethod()
+                instanceof android.text.method.PasswordTransformationMethod);
+        int selection = Math.min(passwordInput.getSelectionEnd(), passwordInput.length());
+        if (visible) {
+            passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            button.setImageResource(R.drawable.ic_eye_off);
+            button.setContentDescription(getString(R.string.show_password));
+        } else {
+            passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+            button.setImageResource(R.drawable.ic_eye);
+            button.setContentDescription(getString(R.string.hide_password));
+        }
+        passwordInput.setSelection(selection);
+    }
+
+    private void setupTagInput() {
+        tagsInput.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+            @Override
+            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
+                if (actionId == EditorInfo.IME_ACTION_DONE
+                        || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                        && event.getAction() == KeyEvent.ACTION_DOWN)) {
+                    commitTagInput();
+                    return true;
+                }
+                return false;
+            }
+        });
+        tagsInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                String text = s.toString();
+                if (text.indexOf(',') >= 0 || text.indexOf('，') >= 0) {
+                    commitTagInput();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+    }
+
+    /** 把输入框里的内容按半角 / 全角逗号拆成标签块。 */
+    private void commitTagInput() {
+        String text = tagsInput.getText().toString();
+        if (text.trim().isEmpty()) {
+            return;
+        }
+        for (String part : TagUtils.split(text)) {
+            addTag(part);
+        }
+        tagsInput.setText("");
+    }
+
+    private void addTag(String raw) {
+        String tag = raw == null ? "" : raw.trim();
+        if (tag.isEmpty()) {
+            return;
+        }
+        for (String existing : editTags) {
+            if (existing.equalsIgnoreCase(tag)) {
+                return;
+            }
+        }
+        editTags.add(tag);
+        tagContainer.addView(createTagChip(tag));
+    }
+
+    private TextView createTagChip(final String tag) {
+        TextView chip = new TextView(this);
+        chip.setText(tag + "  ×");
+        chip.setTextSize(12);
+        chip.setTextColor(getResources().getColor(R.color.chip_tag_text));
+        chip.setBackgroundResource(R.drawable.bg_chip_tag);
+        chip.setPadding(UiUtil.dp(this, 10), UiUtil.dp(this, 5),
+                UiUtil.dp(this, 10), UiUtil.dp(this, 5));
+        chip.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                editTags.remove(tag);
+                tagContainer.removeView(v);
+            }
+        });
+        return chip;
     }
 
     private void fillForm() {
-        nameInput.setText(record.name);
+        topicInput.setText(record.topic);
         categoryInput.setText(record.category);
         appInput.setText(record.app);
         websiteInput.setText(record.website);
-        usernameInput.setText(record.username);
+        loginNameInput.setText(record.loginName);
         passwordInput.setText(record.password);
         secretInput.setText(record.secret);
         phoneInput.setText(record.phone);
@@ -224,7 +333,14 @@ public class RecordEditActivity extends BaseActivity {
         twoFactorRecoveryInput.setText(record.twoFactorRecovery);
         registeredAtInput.setText(record.registeredAt);
         notesInput.setText(record.notes);
-        tagsInput.setText(record.tagsJoined());
+        tagsInput.setText("");
+        editTags.clear();
+        tagContainer.removeAllViews();
+        if (record.tags != null) {
+            for (String tag : record.tags) {
+                addTag(tag);
+            }
+        }
         customContainer.removeAllViews();
         for (CustomField f : record.customFields) {
             addCustomFieldRow(f);
@@ -262,13 +378,34 @@ public class RecordEditActivity extends BaseActivity {
             }
         }
         type.setSelection(typeIndex);
+        value.setMinLines(CustomField.TYPE_MULTILINE.equals(field.type) ? 3 : 1);
+        type.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view,
+                                       int position, long id) {
+                value.setMinLines(CustomField.TYPE_MULTILINE.equals(TYPE_VALUES[position]) ? 3 : 1);
+            }
+
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
         encrypt.setChecked(field.encryptOnExport);
         row.setTag(field.id);
 
         remove.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                customContainer.removeView(row);
+                new AlertDialog.Builder(RecordEditActivity.this)
+                        .setMessage(R.string.custom_field_delete_confirm)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.delete, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                customContainer.removeView(row);
+                            }
+                        })
+                        .show();
             }
         });
         customContainer.addView(row);
@@ -286,11 +423,11 @@ public class RecordEditActivity extends BaseActivity {
         VaultRecord r = new VaultRecord();
         r.id = record.id;
         r.createdAt = record.createdAt;
-        r.name = nameInput.getText().toString().trim();
+        r.topic = topicInput.getText().toString().trim();
         r.category = categoryInput.getText().toString().trim();
         r.app = appInput.getText().toString().trim();
         r.website = websiteInput.getText().toString().trim();
-        r.username = usernameInput.getText().toString().trim();
+        r.loginName = loginNameInput.getText().toString().trim();
         r.password = passwordInput.getText().toString();
         r.secret = secretInput.getText().toString();
         r.phone = phoneInput.getText().toString().trim();
@@ -306,11 +443,8 @@ public class RecordEditActivity extends BaseActivity {
         r.status = STATUS_VALUES[Math.max(statusInput.getSelectedItemPosition(), 0)];
         r.notes = notesInput.getText().toString();
         r.tags = new ArrayList<>();
-        for (String tag : tagsInput.getText().toString().split("[,，]")) {
-            if (!tag.trim().isEmpty()) {
-                r.tags.add(tag.trim());
-            }
-        }
+        commitTagInput();
+        r.tags.addAll(editTags);
         r.customFields = new ArrayList<>();
         for (int i = 0; i < customContainer.getChildCount(); i++) {
             View row = customContainer.getChildAt(i);
@@ -356,8 +490,13 @@ public class RecordEditActivity extends BaseActivity {
             passwordInput.requestFocus();
             return;
         }
-        if (updated.name.isEmpty() && updated.website.isEmpty() && updated.username.isEmpty()) {
+        if (updated.topic.isEmpty() || updated.loginName.isEmpty()) {
             UiUtil.toast(this, R.string.name_required);
+            if (updated.topic.isEmpty()) {
+                topicInput.requestFocus();
+            } else {
+                loginNameInput.requestFocus();
+            }
             return;
         }
         saving = true;

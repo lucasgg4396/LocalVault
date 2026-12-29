@@ -2,10 +2,13 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="8dp"
+    android:layout_marginTop="6dp"
     android:background="@drawable/bg_inner"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:paddingLeft="8dp"
+    android:paddingTop="8dp"
+    android:paddingRight="8dp"
+    android:paddingBottom="4dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,46 +25,77 @@
             android:hint="@string/field_name"
             android:inputType="text"
             android:maxLines="1"
-            android:minHeight="40dp"
+            android:minHeight="36dp"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary"
             android:textSize="14sp" />
 
-        <Spinner
-            android:id="@+id/cf_type"
-            android:layout_width="112dp"
-            android:layout_height="wrap_content" />
+        <FrameLayout
+            android:layout_width="94dp"
+            android:layout_height="34dp">
+
+            <Spinner
+                android:id="@+id/cf_type"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/bg_input"
+                android:paddingLeft="8dp"
+                android:paddingRight="22dp"
+                android:spinnerMode="dropdown" />
+
+            <ImageView
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="right|center_vertical"
+                android:layout_marginRight="6dp"
+                android:alpha="0.55"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                android:src="@android:drawable/arrow_down_float" />
+        </FrameLayout>
+
+        <CheckBox
+            android:id="@+id/cf_encrypt"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:minWidth="0dp"
+            android:paddingLeft="4dp"
+            android:paddingRight="0dp"
+            android:text="@string/encrypted"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp" />
 
         <ImageButton
             android:id="@+id/cf_remove"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="?android:attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/remove"
-            android:padding="8dp"
+            android:padding="6dp"
             android:src="@android:drawable/ic_menu_delete"
             android:tint="@color/text_secondary" />
     </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="2dp"
+        android:background="@color/divider" />
 
     <EditText
         android:id="@+id/cf_value"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@null"
+        android:gravity="top"
         android:hint="@string/field_value"
         android:inputType="textMultiLine"
         android:maxLines="4"
-        android:minHeight="40dp"
+        android:minHeight="36dp"
+        android:paddingTop="6dp"
         android:textColor="@color/text_primary"
         android:textColorHint="@color/text_secondary"
         android:textSize="14sp" />
-
-    <CheckBox
-        android:id="@+id/cf_encrypt"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:checked="true"
-        android:text="@string/encrypted"
-        android:textColor="@color/text_secondary"
-        android:textSize="12sp" />
 </LinearLayout>

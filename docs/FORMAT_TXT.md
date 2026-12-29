@@ -36,8 +36,8 @@
 ## 2. 记录行
 
 ```json
-{"id":"uuid","name":"Google","app":"Google","website":"https://google.com",
- "username":"user@gmail.com","password":"123456","secret":"任意格式密钥",
+{"id":"uuid","topic":"Google","app":"Google","website":"https://google.com",
+ "loginName":"user@gmail.com","password":"123456","secret":"任意格式密钥",
  "phone":"13800000000","email":"user@gmail.com","recoveryEmail":"backup@gmail.com",
  "recoveryPhone":"","twoFactor":"Google Authenticator",
  "twoFactorSecret":"JBSWY3DPEHPK3PXP","twoFactorRecovery":"1111-2222-3333",
@@ -53,11 +53,11 @@
 | 字段 | 类型 | 说明 | 默认导出加密 |
 |---|---|---|---|
 | `id` | string | 记录 UUID；缺失时导入生成 | 否 |
-| `name` | string | 主题，用于概括用途或场景，允许重复 | 否 |
+| `topic` | string | 主题，用于概括用途或场景，允许重复；新建/编辑时必填 | 否 |
 | `category` | string | 分类 | 否 |
 | `app` | string | APP 名称（仅当条目标记为 APP 密码时填写） | 否 |
 | `website` | string | 网站 URL（仅当条目标记为网站密码时填写） | 否 |
-| `username` | string | 登录名（用户名或邮箱） | 否 |
+| `loginName` | string | 登录名（用户名或邮箱）；新建/编辑时必填，导入时允许缺失 | 否 |
 | `password` | string | 密码 | **是** |
 | `secret` | string | 密钥，任意格式原样保留 | **是** |
 | `phone` | string | 关联手机号，可多值（逗号/换行） | **是** |
@@ -122,7 +122,7 @@
 
 ```
 {"__vault_meta":true,"format":"vault-txt","version":1,"createdAt":1796900000000}
-{"id":"0b9d...","name":"Google","username":"user@gmail.com","password":"123456"}
+{"id":"0b9d...","topic":"Google","loginName":"user@gmail.com","password":"123456"}
 ```
 
 ### 5.2 部分字段加密
@@ -132,7 +132,7 @@
  "encryption":{"alg":"AES-256-GCM","v":1,
  "kdf":{"alg":"PBKDF2-HMAC-SHA256","i":600000,"s":"..."},
  "check":{"n":"...","c":"..."}}}
-{"id":"0b9d...","name":"Google","username":"user@gmail.com",
+{"id":"0b9d...","topic":"Google","loginName":"user@gmail.com",
  "password":{"enc":true,"v":1,"alg":"AES-256-GCM","n":"...","c":"..."}}
 ```
 

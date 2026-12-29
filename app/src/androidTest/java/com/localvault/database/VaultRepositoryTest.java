@@ -56,7 +56,7 @@ public class VaultRepositoryTest {
         assertTrue(repository.isUnlocked());
 
         VaultRecord record = new VaultRecord();
-        record.name = "测试账号";
+        record.topic = "测试账号";
         record.category = "邮箱";
         record.email = "secret@example.com";
         record.password = "TopSecret123";
@@ -79,7 +79,7 @@ public class VaultRepositoryTest {
         repository.unlock("master-password".toCharArray());
         VaultRecord loaded = repository.getRecord(record.id);
         assertNotNull(loaded);
-        assertEquals("测试账号", loaded.name);
+        assertEquals("测试账号", loaded.topic);
         assertEquals("TopSecret123", loaded.password);
         assertEquals("多行\n备注", loaded.notes);
         assertTrue(repository.verifyIntegrity().isEmpty());
@@ -91,7 +91,7 @@ public class VaultRepositoryTest {
     public void databaseFileContainsNoPlaintext() throws Exception {
         repository.createVault("master-password".toCharArray());
         VaultRecord record = new VaultRecord();
-        record.name = "明文检测";
+        record.topic = "明文检测";
         record.email = "secret@example.com";
         record.password = "TopSecret123";
         record.notes = "普通备注内容";
@@ -134,8 +134,8 @@ public class VaultRepositoryTest {
     public void changeMasterPasswordKeepsData() throws Exception {
         repository.createVault("old-password".toCharArray());
         VaultRecord record = new VaultRecord();
-        record.name = "Keep";
-        record.username = "keep-user";
+        record.topic = "Keep";
+        record.loginName = "keep-user";
         repository.saveRecord(record);
 
         repository.changeMasterPassword("old-password".toCharArray(), "new-password".toCharArray());
@@ -149,17 +149,17 @@ public class VaultRepositoryTest {
         }
         repository.unlock("new-password".toCharArray());
         assertNotNull(repository.getRecord(record.id));
-        assertEquals("keep-user", repository.getRecord(record.id).username);
+        assertEquals("keep-user", repository.getRecord(record.id).loginName);
     }
 
     @Test
     public void tamperedRecordIsDetectedButOthersSurvive() throws Exception {
         repository.createVault("master-password".toCharArray());
         VaultRecord a = new VaultRecord();
-        a.name = "A";
+        a.topic = "A";
         repository.saveRecord(a);
         VaultRecord b = new VaultRecord();
-        b.name = "B";
+        b.topic = "B";
         repository.saveRecord(b);
         repository.lock();
 
@@ -182,7 +182,7 @@ public class VaultRepositoryTest {
         repository.unlock("master-password".toCharArray());
         List<VaultRecord> records = repository.listRecords();
         assertEquals(1, records.size());
-        assertEquals("B", records.get(0).name);
+        assertEquals("B", records.get(0).topic);
         assertEquals(1, repository.getCorruptedIds().size());
         assertEquals(1, repository.verifyIntegrity().size());
     }
@@ -193,8 +193,8 @@ public class VaultRepositoryTest {
         java.util.List<VaultRecord> list = new java.util.ArrayList<>();
         for (int i = 0; i < 50; i++) {
             VaultRecord r = new VaultRecord();
-            r.name = "批量" + i;
-            r.username = "user" + i;
+            r.topic = "批量" + i;
+            r.loginName = "user" + i;
             list.add(r);
         }
         repository.saveImported(list);

@@ -32,12 +32,17 @@ public final class VaultExporter {
     }
 
     private static final String[] STRING_FIELDS = {
-            "name", "category", "app", "website", "username", "password", "secret", "phone",
+            "topic", "category", "app", "website", "loginName", "password", "secret", "phone",
             "email", "recoveryEmail", "recoveryPhone", "securityQuestion", "securityAnswer",
             "twoFactor", "twoFactorSecret", "twoFactorRecovery", "status", "registeredAt", "notes"
     };
 
     private VaultExporter() {
+    }
+
+    /** 导出文件名：vault-enc- / vault-plain- 前缀，便于一眼分辨文件是否加密。 */
+    public static String exportFileName(boolean json, boolean encrypted, String stamp) {
+        return "vault-" + (encrypted ? "enc" : "plain") + "-" + stamp + (json ? ".json" : ".txt");
     }
 
     public static boolean requiresEncryption(FieldMode mode, FieldPolicy policy, List<VaultRecord> records) {
@@ -77,11 +82,11 @@ public final class VaultExporter {
         if (crypto != null) {
             meta.put("encryption", crypto.getEncryptionMeta());
         }
-        out.write(meta.toString());
+        out.write(toReadableJson(meta));
         out.write("\n");
 
         for (VaultRecord record : records) {
-            out.write(buildRecord(record, mode, policy, crypto).toString());
+            out.write(toReadableJson(buildRecord(record, mode, policy, crypto)));
             out.write("\n");
         }
         out.flush();
@@ -103,9 +108,18 @@ public final class VaultExporter {
             array.put(buildRecord(record, mode, policy, crypto));
         }
         root.put("records", array);
-        out.write(root.toString());
+        out.write(toReadableJson(root));
         out.write("\n");
         out.flush();
+    }
+
+    /**
+     * Android 的 JSONObject 会把字符串里的斜杠转义成 \/，导出文件里看着像乱码。
+     * \/ 在 JSON 中只有「转义斜杠」一种含义，反斜杠本身会被编码成 \\，
+     * 因此整体替换成 / 不会破坏任何原有内容。
+     */
+    private static String toReadableJson(JSONObject json) {
+        return json.toString().replace("\\/", "/");
     }
 
     private static ExportCrypto createCryptoIfNeeded(List<VaultRecord> records, FieldMode mode,
@@ -194,16 +208,16 @@ public final class VaultExporter {
 
     private static String getField(VaultRecord r, String field) {
         switch (field) {
-            case "name":
-                return r.name;
+            case "topic":
+                return r.topic;
             case "category":
                 return r.category;
             case "app":
                 return r.app;
             case "website":
                 return r.website;
-            case "username":
-                return r.username;
+            case "loginName":
+                return r.loginName;
             case "password":
                 return r.password;
             case "secret":

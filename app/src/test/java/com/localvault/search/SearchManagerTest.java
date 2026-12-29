@@ -21,7 +21,7 @@ public class SearchManagerTest {
 
     private VaultRecord add(String name) {
         VaultRecord r = new VaultRecord();
-        r.name = name;
+        r.topic = name;
         records.add(r);
         return r;
     }
@@ -32,7 +32,7 @@ public class SearchManagerTest {
         google.category = "邮箱";
         google.app = "Gmail";
         google.website = "https://mail.google.com";
-        google.username = "user@gmail.com";
+        google.loginName = "user@gmail.com";
         google.password = "S3cretP@ss";
         google.email = "user@gmail.com";
         google.recoveryEmail = "backup@example.com";
@@ -40,7 +40,7 @@ public class SearchManagerTest {
         google.notes = "主账号，用于工作";
 
         VaultRecord github = add("GitHub");
-        github.username = "dev-user";
+        github.loginName = "dev-user";
         github.password = "abcdef";
         github.tags.add("开发");
         CustomField field = new CustomField("工单编号", "OPS-9981", CustomField.TYPE_TEXT);
@@ -49,7 +49,7 @@ public class SearchManagerTest {
         github.customFields.add(secret);
 
         VaultRecord bank = add("招商银行");
-        bank.username = "6222 0000 1111";
+        bank.loginName = "6222 0000 1111";
         bank.notes = "工资卡\n备用金";
         bank.password = "pwd-bank";
 
@@ -100,7 +100,7 @@ public class SearchManagerTest {
     @Test
     public void matchesMultipleKeywordsWithAnd() {
         VaultRecord r = run("google gmail").get(0);
-        assertEquals("Google", r.name);
+        assertEquals("Google", r.topic);
         assertEquals(0, run("google 银行").size());
     }
 
@@ -154,7 +154,7 @@ public class SearchManagerTest {
     @Test
     public void updateAndRemoveKeepIndexConsistent() {
         VaultRecord r = records.get(2); // 招商银行
-        r.name = "Outlook";
+        r.topic = "Outlook";
         search.put(r);
         assertTrue(run("招商").isEmpty());
         assertEquals(1, run("Outlook").size());

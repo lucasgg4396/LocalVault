@@ -18,10 +18,10 @@ public final class RecordCodec {
 
     public static final String K_ID = "id";
     public static final String K_CATEGORY = "category";
-    public static final String K_NAME = "name";
+    public static final String K_TOPIC = "topic";
     public static final String K_APP = "app";
     public static final String K_WEBSITE = "website";
-    public static final String K_USERNAME = "username";
+    public static final String K_LOGIN_NAME = "loginName";
     public static final String K_PASSWORD = "password";
     public static final String K_SECRET = "secret";
     public static final String K_PHONE = "phone";
@@ -51,11 +51,11 @@ public final class RecordCodec {
     public static JSONObject toJson(VaultRecord r) throws JSONException {
         JSONObject o = new JSONObject();
         o.put(K_ID, r.id);
-        putIfNotEmpty(o, K_NAME, r.name);
+        putIfNotEmpty(o, K_TOPIC, r.topic);
         putIfNotEmpty(o, K_CATEGORY, r.category);
         putIfNotEmpty(o, K_APP, r.app);
         putIfNotEmpty(o, K_WEBSITE, r.website);
-        putIfNotEmpty(o, K_USERNAME, r.username);
+        putIfNotEmpty(o, K_LOGIN_NAME, r.loginName);
         putIfNotEmpty(o, K_PASSWORD, r.password);
         putIfNotEmpty(o, K_SECRET, r.secret);
         putIfNotEmpty(o, K_PHONE, r.phone);
@@ -109,11 +109,11 @@ public final class RecordCodec {
         if (!id.isEmpty()) {
             r.id = id;
         }
-        r.name = o.optString(K_NAME, "");
+        r.topic = o.optString(K_TOPIC, "");
         r.category = o.optString(K_CATEGORY, "");
         r.app = o.optString(K_APP, "");
         r.website = o.optString(K_WEBSITE, "");
-        r.username = o.optString(K_USERNAME, "");
+        r.loginName = o.optString(K_LOGIN_NAME, "");
         r.password = o.optString(K_PASSWORD, "");
         r.secret = o.optString(K_SECRET, "");
         r.phone = o.optString(K_PHONE, "");

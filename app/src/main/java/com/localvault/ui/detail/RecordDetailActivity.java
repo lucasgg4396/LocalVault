@@ -1,6 +1,7 @@
 package com.localvault.ui.detail;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
@@ -20,6 +21,7 @@ import com.localvault.model.VaultRecord;
 import com.localvault.repository.VaultRepository;
 import com.localvault.ui.BaseActivity;
 import com.localvault.ui.edit.RecordEditActivity;
+import com.localvault.ui.widget.FlowLayout;
 import com.localvault.util.ClipboardHelper;
 import com.localvault.util.UiUtil;
 
@@ -66,25 +68,10 @@ public class RecordDetailActivity extends BaseActivity {
 
         addHero();
         addGroup(R.string.detail_section_account, new FieldSpec[]{
-                new FieldSpec(getString(R.string.app_field), record.app, TYPE_COPY),
-                new FieldSpec(getString(R.string.website), record.website, TYPE_LINK),
-                new FieldSpec(getString(R.string.username), record.username, TYPE_COPY),
-                new FieldSpec(getString(R.string.password), record.password, TYPE_SECRET),
-                new FieldSpec(getString(R.string.secret_key), record.secret, TYPE_SECRET)
+                new FieldSpec(getString(R.string.login_name), record.loginName, TYPE_COPY),
+                new FieldSpec(getString(R.string.password), record.password, TYPE_SECRET)
         });
-        addGroup(R.string.detail_section_contact, new FieldSpec[]{
-                new FieldSpec(getString(R.string.phone), record.phone, TYPE_COPY),
-                new FieldSpec(getString(R.string.email), record.email, TYPE_COPY),
-                new FieldSpec(getString(R.string.recovery_email), record.recoveryEmail, TYPE_COPY),
-                new FieldSpec(getString(R.string.recovery_phone), record.recoveryPhone, TYPE_COPY)
-        });
-        addGroup(R.string.detail_section_security, new FieldSpec[]{
-                new FieldSpec(getString(R.string.two_factor), record.twoFactor, TYPE_COPY),
-                new FieldSpec(getString(R.string.two_factor_secret), record.twoFactorSecret, TYPE_SECRET),
-                new FieldSpec(getString(R.string.two_factor_recovery), record.twoFactorRecovery, TYPE_SECRET),
-                new FieldSpec(getString(R.string.security_question), record.securityQuestion, TYPE_COPY),
-                new FieldSpec(getString(R.string.security_answer), record.securityAnswer, TYPE_SECRET)
-        });
+        addNoteCard();
 
         if (!record.customFields.isEmpty()) {
             List<FieldSpec> custom = new ArrayList<>();
@@ -98,11 +85,27 @@ public class RecordDetailActivity extends BaseActivity {
             addGroup(R.string.custom_fields, custom.toArray(new FieldSpec[0]));
         }
 
+        addGroup(R.string.detail_section_source, new FieldSpec[]{
+                new FieldSpec(getString(R.string.app_field), record.app, TYPE_COPY),
+                new FieldSpec(getString(R.string.website), record.website, TYPE_LINK)
+        });
+        addGroup(R.string.detail_section_contact, new FieldSpec[]{
+                new FieldSpec(getString(R.string.phone), record.phone, TYPE_COPY),
+                new FieldSpec(getString(R.string.email), record.email, TYPE_COPY),
+                new FieldSpec(getString(R.string.recovery_email), record.recoveryEmail, TYPE_COPY),
+                new FieldSpec(getString(R.string.recovery_phone), record.recoveryPhone, TYPE_COPY)
+        });
+        addGroup(R.string.detail_section_security, new FieldSpec[]{
+                new FieldSpec(getString(R.string.secret_key), record.secret, TYPE_SECRET),
+                new FieldSpec(getString(R.string.two_factor), record.twoFactor, TYPE_COPY),
+                new FieldSpec(getString(R.string.two_factor_secret), record.twoFactorSecret, TYPE_SECRET),
+                new FieldSpec(getString(R.string.two_factor_recovery), record.twoFactorRecovery, TYPE_SECRET),
+                new FieldSpec(getString(R.string.security_question), record.securityQuestion, TYPE_COPY),
+                new FieldSpec(getString(R.string.security_answer), record.securityAnswer, TYPE_SECRET)
+        });
         addGroup(R.string.detail_section_more, new FieldSpec[]{
                 new FieldSpec(getString(R.string.registered_at), record.registeredAt, TYPE_COPY),
-                new FieldSpec(getString(R.string.status), statusText(record.status), TYPE_PLAIN),
-                new FieldSpec(getString(R.string.notes), record.notes, TYPE_COPY),
-                new FieldSpec(getString(R.string.tags), record.tagsJoined(), TYPE_COPY)
+                new FieldSpec(getString(R.string.status), statusText(record.status), TYPE_PLAIN)
         });
         addGroup(R.string.detail_section_time, new FieldSpec[]{
                 new FieldSpec(getString(R.string.created_at), UiUtil.formatTime(record.createdAt), TYPE_PLAIN),
@@ -115,50 +118,41 @@ public class RecordDetailActivity extends BaseActivity {
                 ? getString(R.string.status_deleted) : getString(R.string.status_normal);
     }
 
-    /** 顶部信息卡：主题名称 + 分类 / 标签 + 最近修改时间。 */
+    /** 顶部信息卡：分类与标签用小色块展示；主题已由标题栏呈现，不再重复。 */
     private void addHero() {
         LinearLayout card = createCard();
-        int padding = UiUtil.dp(this, 16);
-        card.setPadding(padding, padding, padding, padding);
+        int padding = UiUtil.dp(this, 12);
+        card.setPadding(padding, UiUtil.dp(this, 10), padding, UiUtil.dp(this, 10));
 
-        TextView name = new TextView(this);
-        name.setText(record.displayName());
-        name.setTextSize(20);
-        name.setTextColor(getResources().getColor(R.color.text_primary));
-        name.setTypeface(null, Typeface.BOLD);
-        card.addView(name);
-
-        StringBuilder meta = new StringBuilder();
-        if (record.category != null && !record.category.trim().isEmpty()) {
-            meta.append(record.category.trim());
-        }
-        String tags = record.tagsJoined();
-        if (!tags.isEmpty()) {
-            if (meta.length() > 0) {
-                meta.append(" · ");
-            }
-            // 标签过多时顶部信息卡只展示前 3 个，其余折叠为 +N，避免整卡被标签占满
-            if (record.tags != null && record.tags.size() > 3) {
-                StringBuilder brief = new StringBuilder();
-                for (int i = 0; i < 3; i++) {
-                    if (i > 0) {
-                        brief.append(", ");
-                    }
-                    brief.append(record.tags.get(i));
+        FlowLayout flow = new FlowLayout(this);
+        flow.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        boolean hasTag = false;
+        if (record.tags != null) {
+            for (String tag : record.tags) {
+                if (tag != null && !tag.trim().isEmpty()) {
+                    hasTag = true;
+                    break;
                 }
-                brief.append(" +").append(record.tags.size() - 3);
-                meta.append(brief);
-            } else {
-                meta.append(tags);
             }
         }
-        if (meta.length() > 0) {
-            TextView metaView = new TextView(this);
-            metaView.setText(meta);
-            metaView.setTextSize(12);
-            metaView.setTextColor(getResources().getColor(R.color.accent));
-            metaView.setPadding(0, UiUtil.dp(this, 6), 0, 0);
-            card.addView(metaView);
+        if (record.category != null && !record.category.trim().isEmpty()) {
+            flow.addView(createCategoryChip(record.category.trim()));
+            if (hasTag) {
+                flow.addView(createDot());
+            }
+        }
+        if (record.tags != null) {
+            for (String tag : record.tags) {
+                if (tag == null || tag.trim().isEmpty()) {
+                    continue;
+                }
+                flow.addView(createTagChip(truncateTag(tag.trim())));
+            }
+        }
+        if (flow.getChildCount() > 0) {
+            card.addView(flow);
         }
 
         TextView timeView = new TextView(this);
@@ -166,8 +160,53 @@ public class RecordDetailActivity extends BaseActivity {
                 + UiUtil.formatTime(record.updatedAt));
         timeView.setTextSize(11);
         timeView.setTextColor(getResources().getColor(R.color.text_secondary));
-        timeView.setPadding(0, UiUtil.dp(this, 4), 0, 0);
+        timeView.setPadding(0, UiUtil.dp(this, 8), 0, 0);
         card.addView(timeView);
+    }
+
+    /** 分类用方角小块，形状和冷暖色都与标签区分，避免看起来像可点选的筛选项。 */
+    private TextView createCategoryChip(String text) {
+        TextView chip = new TextView(this);
+        chip.setText(text);
+        chip.setTextSize(11);
+        chip.setTypeface(null, Typeface.BOLD);
+        chip.setBackgroundResource(R.drawable.bg_chip_category);
+        chip.setTextColor(getResources().getColor(R.color.chip_category_text));
+        chip.setPadding(UiUtil.dp(this, 8), UiUtil.dp(this, 3),
+                UiUtil.dp(this, 8), UiUtil.dp(this, 3));
+        return chip;
+    }
+
+    private TextView createTagChip(String text) {
+        TextView chip = new TextView(this);
+        chip.setText(text);
+        chip.setTextSize(11);
+        chip.setBackgroundResource(R.drawable.bg_chip_tag);
+        chip.setTextColor(getResources().getColor(R.color.chip_tag_text));
+        chip.setPadding(UiUtil.dp(this, 10), UiUtil.dp(this, 4),
+                UiUtil.dp(this, 10), UiUtil.dp(this, 4));
+        return chip;
+    }
+
+    /** 分类与标签之间的分隔圆点，固定 5dp 圆形并在行高内垂直居中。 */
+    private View createDot() {
+        android.widget.FrameLayout holder = new android.widget.FrameLayout(this);
+        holder.setLayoutParams(new android.view.ViewGroup.LayoutParams(
+                UiUtil.dp(this, 12), UiUtil.dp(this, 22)));
+        View dot = new View(this);
+        dot.setBackgroundResource(R.drawable.bg_dot);
+        android.widget.FrameLayout.LayoutParams params = new android.widget.FrameLayout.LayoutParams(
+                UiUtil.dp(this, 5), UiUtil.dp(this, 5));
+        params.gravity = android.view.Gravity.CENTER;
+        holder.addView(dot, params);
+        return holder;
+    }
+
+    private static String truncateTag(String tag) {
+        if (tag.codePointCount(0, tag.length()) > TAG_MAX_CHARS) {
+            return tag.substring(0, tag.offsetByCodePoints(0, TAG_MAX_CHARS)) + "…";
+        }
+        return tag;
     }
 
     private LinearLayout createCard() {
@@ -178,7 +217,7 @@ public class RecordDetailActivity extends BaseActivity {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = UiUtil.dp(this, 12);
+        params.bottomMargin = UiUtil.dp(this, 8);
         container.addView(card, params);
         return card;
     }
@@ -188,9 +227,30 @@ public class RecordDetailActivity extends BaseActivity {
         tv.setText(titleRes);
         tv.setTextSize(12);
         tv.setTextColor(getResources().getColor(R.color.text_secondary));
-        tv.setPadding(UiUtil.dp(this, 6), UiUtil.dp(this, 2), 0, UiUtil.dp(this, 8));
+        tv.setPadding(UiUtil.dp(this, 6), UiUtil.dp(this, 2), 0, UiUtil.dp(this, 6));
         container.addView(tv);
     }
+
+    /** 备注上移到账号信息之后；顶卡已展示分类与标签，正文不再重复这两项。 */
+    private void addNoteCard() {
+        if (record.notes == null || record.notes.trim().isEmpty()) {
+            return;
+        }
+        addSection(R.string.notes);
+        LinearLayout card = createCard();
+        int horizontal = UiUtil.dp(this, 12);
+        card.setPadding(horizontal, UiUtil.dp(this, 10), horizontal, UiUtil.dp(this, 12));
+        TextView text = new TextView(this);
+        text.setText(record.notes);
+        text.setTextSize(14);
+        text.setTextColor(getResources().getColor(R.color.text_primary));
+        text.setTextIsSelectable(true);
+        text.setLineSpacing(UiUtil.dp(this, 2), 1f);
+        card.addView(text);
+    }
+
+    /** 单个标签最多展示 10 个字符，超出部分以省略号收尾。 */
+    private static final int TAG_MAX_CHARS = 10;
 
     private void addGroup(int titleRes, FieldSpec[] specs) {
         List<FieldSpec> visible = new ArrayList<>();
@@ -205,8 +265,8 @@ public class RecordDetailActivity extends BaseActivity {
         addSection(titleRes);
         currentCard = createCard();
         int horizontal = UiUtil.dp(this, 12);
-        currentCard.setPadding(horizontal, UiUtil.dp(this, 4),
-                horizontal, UiUtil.dp(this, 4));
+        currentCard.setPadding(horizontal, UiUtil.dp(this, 2),
+                horizontal, UiUtil.dp(this, 2));
         for (FieldSpec spec : visible) {
             addField(spec);
         }

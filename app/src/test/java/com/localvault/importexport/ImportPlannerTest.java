@@ -16,29 +16,47 @@ import java.util.Map;
 
 public class ImportPlannerTest {
 
-    private VaultRecord record(String name, String website, String username, String email, String phone) {
+    private VaultRecord record(String topic, String website, String loginName, String email, String phone) {
         VaultRecord r = new VaultRecord();
-        r.name = name;
+        r.topic = topic;
         r.website = website;
-        r.username = username;
+        r.loginName = loginName;
         r.email = email;
         r.phone = phone;
         return r;
     }
 
     @Test
-    public void detectsDuplicateByEmailPhoneAndNameSite() {
-        VaultRecord existing = record("Google", "google.com", "user", "User@Gmail.com", "13800001234");
+    public void detectsDuplicateByTopicAndUsername() {
+        VaultRecord existing = record("淘宝", "taobao.com", "lucas", "lucas@qq.com", "13800001234");
+        // 主题 + 登录名相同即重复，站点不同也判重
         assertTrue(ImportPlanner.isDuplicate(
-                record("Other", "", "", "user@gmail.com", ""), existing));
+                record("淘宝", "m.taobao.com", "Lucas", "", ""), existing));
         assertTrue(ImportPlanner.isDuplicate(
-                record("X", "", "", "", "+86 138-0000-1234"), existing));
-        assertTrue(ImportPlanner.isDuplicate(
-                record("google", "https://www.google.com/login", "someone", "", ""), existing));
-        assertTrue(ImportPlanner.isDuplicate(
-                record("Google", "", "user", "", ""), existing));
+                record("淘宝", "", "lucas", "", ""), existing));
+    }
+
+    @Test
+    public void differentTopicOrUsernameIsNotDuplicate() {
+        VaultRecord existing = record("淘宝", "taobao.com", "lucas", "lucas@qq.com", "13800001234");
+        // 主题不同：同一站内账号但主题不同
         assertFalse(ImportPlanner.isDuplicate(
-                record("Other", "other.com", "other", "other@example.com", "13900000000"), existing));
+                record("淘宝小号", "taobao.com", "lucas", "", ""), existing));
+        // 登录名不同
+        assertFalse(ImportPlanner.isDuplicate(
+                record("淘宝", "taobao.com", "other", "", ""), existing));
+        // 任一方未填登录名
+        assertFalse(ImportPlanner.isDuplicate(
+                record("淘宝", "taobao.com", "", "", ""), existing));
+        // 仅联系方式相同
+        assertFalse(ImportPlanner.isDuplicate(
+                record("淘宝", "taobao.com", "", "lucas@qq.com", "13800001234"), existing));
+        // 应用名相同不参与判重
+        VaultRecord wechat = record("微信", "", "wx_lucas", "", "");
+        wechat.app = "WeChat";
+        VaultRecord other = record("另一个主题", "", "WX_LUCAS", "", "");
+        other.app = "wechat";
+        assertFalse(ImportPlanner.isDuplicate(other, wechat));
     }
 
     @Test
@@ -59,11 +77,11 @@ public class ImportPlannerTest {
 
     @Test
     public void skipDuplicatesSkips() {
-        VaultRecord existing = record("A", "", "", "a@b.com", "");
+        VaultRecord existing = record("A", "", "user", "", "");
         List<VaultRecord> existingList = new ArrayList<>();
         existingList.add(existing);
         List<VaultRecord> incoming = new ArrayList<>();
-        incoming.add(record("A", "", "", "a@b.com", ""));
+        incoming.add(record("A", "", "user", "", ""));
 
         ImportPlanner.Plan plan = ImportPlanner.build(incoming, existingList,
                 ImportPlanner.Strategy.SKIP_DUPLICATES, null);
@@ -73,11 +91,11 @@ public class ImportPlannerTest {
 
     @Test
     public void overwriteKeepsExistingId() {
-        VaultRecord existing = record("A", "", "", "a@b.com", "");
+        VaultRecord existing = record("A", "", "user", "", "");
         existing.id = "id-existing";
         List<VaultRecord> existingList = new ArrayList<>();
         existingList.add(existing);
-        VaultRecord in = record("A", "", "", "a@b.com", "");
+        VaultRecord in = record("A", "", "user", "", "");
         in.password = "new-pass";
         List<VaultRecord> incoming = new ArrayList<>();
         incoming.add(in);
@@ -120,11 +138,11 @@ public class ImportPlannerTest {
 
     @Test
     public void askStrategyUsesDecisions() {
-        VaultRecord existing = record("A", "", "", "a@b.com", "");
+        VaultRecord existing = record("A", "", "user", "", "");
         List<VaultRecord> existingList = new ArrayList<>();
         existingList.add(existing);
         List<VaultRecord> incoming = new ArrayList<>();
-        incoming.add(record("A", "", "", "a@b.com", ""));
+        incoming.add(record("A", "", "user", "", ""));
 
         Map<Integer, Boolean> keep = new HashMap<>();
         keep.put(0, Boolean.FALSE);

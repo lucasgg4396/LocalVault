@@ -59,11 +59,11 @@
 ```json
 {
   "id": "0b9d4b1c-...",
-  "name": "Google",
+  "topic": "Google",
   "category": "邮箱",
   "app": "Gmail",
   "website": "https://google.com",
-  "username": "user@gmail.com",
+  "loginName": "user@gmail.com",
   "password": {"enc":true,"v":1,"alg":"AES-256-GCM","n":"...","c":"..."},
   "secret": {"enc":true,"v":1,"alg":"AES-256-GCM","n":"...","c":"..."},
   "phone": "13800000000",

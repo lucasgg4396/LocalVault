@@ -11,10 +11,10 @@ import java.util.Map;
  */
 public final class FieldPolicy {
 
-    public static final String F_NAME = "name";
+    public static final String F_TOPIC = "topic";
     public static final String F_APP = "app";
     public static final String F_WEBSITE = "website";
-    public static final String F_USERNAME = "username";
+    public static final String F_LOGIN_NAME = "loginName";
     public static final String F_PASSWORD = "password";
     public static final String F_SECRET = "secret";
     public static final String F_PHONE = "phone";
@@ -33,7 +33,7 @@ public final class FieldPolicy {
 
     /** 展示顺序。 */
     public static final String[] ALL_FIELDS = {
-            F_NAME, F_APP, F_WEBSITE, F_USERNAME, F_PASSWORD, F_SECRET, F_PHONE, F_EMAIL,
+            F_TOPIC, F_APP, F_WEBSITE, F_LOGIN_NAME, F_PASSWORD, F_SECRET, F_PHONE, F_EMAIL,
             F_RECOVERY_EMAIL, F_RECOVERY_PHONE, F_SECURITY_QUESTION, F_SECURITY_ANSWER,
             F_TWO_FACTOR, F_TWO_FACTOR_SECRET, F_TWO_FACTOR_RECOVERY, F_STATUS,
             F_REGISTERED_AT, F_NOTES, F_TAGS
@@ -43,10 +43,10 @@ public final class FieldPolicy {
 
     public static FieldPolicy defaults() {
         FieldPolicy p = new FieldPolicy();
-        p.setEncrypted(F_NAME, false);
+        p.setEncrypted(F_TOPIC, false);
         p.setEncrypted(F_APP, false);
         p.setEncrypted(F_WEBSITE, false);
-        p.setEncrypted(F_USERNAME, false);
+        p.setEncrypted(F_LOGIN_NAME, false);
         p.setEncrypted(F_PASSWORD, true);
         p.setEncrypted(F_SECRET, true);
         p.setEncrypted(F_PHONE, true);

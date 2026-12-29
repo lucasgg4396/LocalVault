@@ -96,14 +96,14 @@ public class ExportPolicyActivity extends BaseActivity {
 
     private int labelFor(String field) {
         switch (field) {
-            case FieldPolicy.F_NAME:
-                return R.string.name;
+            case FieldPolicy.F_TOPIC:
+                return R.string.topic;
             case FieldPolicy.F_APP:
                 return R.string.app_field;
             case FieldPolicy.F_WEBSITE:
                 return R.string.website;
-            case FieldPolicy.F_USERNAME:
-                return R.string.username;
+            case FieldPolicy.F_LOGIN_NAME:
+                return R.string.login_name;
             case FieldPolicy.F_PASSWORD:
                 return R.string.password;
             case FieldPolicy.F_SECRET:

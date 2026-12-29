@@ -28,11 +28,11 @@ public class ExportImportTest {
     public void setUp() {
         records = new ArrayList<>();
         VaultRecord google = new VaultRecord();
-        google.name = "Google 账号";
+        google.topic = "Google 账号";
         google.category = "邮箱";
         google.app = "Gmail";
         google.website = "https://google.com";
-        google.username = "user@gmail.com";
+        google.loginName = "user@gmail.com";
         google.password = "S3cretP@ss!中文";
         google.secret = "任意格式 key/中文 原样保留";
         google.phone = "138 0000 1234";
@@ -49,11 +49,29 @@ public class ExportImportTest {
         records.add(google);
 
         VaultRecord simple = new VaultRecord();
-        simple.name = "GitHub";
-        simple.username = "dev";
+        simple.topic = "GitHub";
+        simple.loginName = "dev";
         simple.password = "abc123";
         simple.status = VaultRecord.STATUS_DELETED;
         records.add(simple);
+    }
+
+    @Test
+    public void jsonExportKeepsUrlReadableAfterRoundTrip() throws Exception {
+        StringWriter out = new StringWriter();
+        VaultExporter.exportJson(out, records, VaultExporter.FieldMode.PLAINTEXT,
+                FieldPolicy.allPlaintext(), null);
+        String json = out.toString();
+
+        assertTrue(json.contains("https://google.com"));
+        assertFalse(json.contains("\\/"));
+
+        VaultImporter.ParseResult parsed = VaultImporter.parse(json);
+        assertEquals("json", parsed.format);
+        parsed.decrypt(null);
+        assertEquals(0, parsed.errors.size());
+        assertEquals("https://google.com", parsed.records.get(0).website);
+        assertEquals("任意格式 key/中文 原样保留", parsed.records.get(0).secret);
     }
 
     @Test
@@ -73,7 +91,7 @@ public class ExportImportTest {
         assertEquals(0, parsed.errors.size());
         VaultRecord first = parsed.records.get(0);
         assertEquals(records.get(0).id, first.id);
-        assertEquals("Google 账号", first.name);
+        assertEquals("Google 账号", first.topic);
         assertEquals("S3cretP@ss!中文", first.password);
         assertEquals("任意格式 key/中文 原样保留", first.secret);
         assertEquals("Google Authenticator", first.twoFactor);
@@ -161,7 +179,7 @@ public class ExportImportTest {
 
         JSONObject root = new JSONObject(out.toString());
         JSONObject rec = root.getJSONArray("records").getJSONObject(0);
-        rec.put("username", rec.getJSONObject("password"));
+        rec.put("loginName", rec.getJSONObject("password"));
 
         VaultImporter.ParseResult parsed = VaultImporter.parse(root.toString());
         parsed.decrypt(password);
@@ -182,7 +200,7 @@ public class ExportImportTest {
 
     @Test
     public void illegalLinesAreReportedButOthersImported() throws Exception {
-        String txt = "{\"name\":\"A\"}\nnot-json\n{\"name\":\"B\"}\n";
+        String txt = "{\"topic\":\"A\"}\nnot-json\n{\"topic\":\"B\"}\n";
         VaultImporter.ParseResult parsed = VaultImporter.parse(txt);
         parsed.decrypt(null);
         assertEquals(2, parsed.records.size());
@@ -220,12 +238,12 @@ public class ExportImportTest {
     @Test
     public void prettyPrintedVaultJsonStillImports() throws Exception {
         String json = "{\n  \"format\": \"vault\",\n  \"version\": 1,\n  \"records\": [\n"
-                + "    {\"id\": \"r1\", \"name\": \"示例\"}\n  ]\n}";
+                + "    {\"id\": \"r1\", \"topic\": \"示例\"}\n  ]\n}";
         VaultImporter.ParseResult parsed = VaultImporter.parse(json);
         parsed.decrypt(null);
         assertEquals(1, parsed.total());
         assertEquals(1, parsed.records.size());
         assertTrue(parsed.errors.isEmpty());
-        assertEquals("示例", parsed.records.get(0).name);
+        assertEquals("示例", parsed.records.get(0).topic);
     }
 }

@@ -72,9 +72,9 @@ public class UiFlowTest {
         waitForView(R.id.record_list);
 
         onView(withId(R.id.add_record)).perform(click());
-        waitForView(R.id.edit_name);
-        onView(withId(R.id.edit_name)).perform(replaceText("GmailTest"), closeSoftKeyboard());
-        onView(withId(R.id.edit_username)).perform(replaceText("user@gmail.com"), closeSoftKeyboard());
+        waitForView(R.id.edit_topic);
+        onView(withId(R.id.edit_topic)).perform(replaceText("GmailTest"), closeSoftKeyboard());
+        onView(withId(R.id.edit_login_name)).perform(replaceText("user@gmail.com"), closeSoftKeyboard());
         onView(withId(R.id.edit_password)).perform(replaceText("TopSecret123"), closeSoftKeyboard());
         onView(withText(R.string.save)).perform(click());
 
@@ -147,14 +147,14 @@ public class UiFlowTest {
 
         waitForView(R.id.record_list);
         onView(withId(R.id.add_record)).perform(click());
-        waitForView(R.id.edit_name);
+        waitForView(R.id.edit_topic);
 
-        onView(withId(R.id.edit_name)).perform(replaceText("新字段主题"), closeSoftKeyboard());
+        onView(withId(R.id.edit_topic)).perform(replaceText("新字段主题"), closeSoftKeyboard());
 
         onView(withId(R.id.edit_app)).perform(scrollTo(), replaceText("微信"), closeSoftKeyboard());
         onView(withId(R.id.edit_website)).perform(scrollTo(),
                 replaceText("https://example.com"), closeSoftKeyboard());
-        onView(withId(R.id.edit_username)).perform(scrollTo(),
+        onView(withId(R.id.edit_login_name)).perform(scrollTo(),
                 replaceText("login@example.com"), closeSoftKeyboard());
         onView(withId(R.id.edit_password)).perform(scrollTo(),
                 replaceText("Abc-123"), closeSoftKeyboard());
