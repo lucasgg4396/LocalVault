@@ -1,35 +1,35 @@
 @echo off
 rem =========================================================================
-rem æœ¬åœ°ç­¾å Release APK â€”â€” å¤åˆ» .github/workflows/release.yml çš„ç­¾åæµç¨‹
+rem ±¾µØÇ©Ãû Release APK ¡ª¡ª ¸´¿Ì .github/workflows/release.yml µÄÇ©ÃûÁ÷³Ì
 rem   zipalign -P 16 -f 4  ->  apksigner sign  ->  apksigner verify --print-certs
 rem
-rem å‚æ•°æ¥æºï¼ˆä¼˜å…ˆçº§ä»é«˜åˆ°ä½ï¼‰ï¼š
-rem   1. å‘½ä»¤è¡Œä½ç½®å‚æ•° %1~%6
-rem   2. ä»“åº“æ ¹ç›®å½• local.properties é‡Œçš„ signing.* / sdk.dir
-rem   3. äº¤äº’å¼ set /p æç¤ºï¼ˆåªé—®ç¼ºçš„ï¼‰
+rem ²ÎÊıÀ´Ô´£¨ÓÅÏÈ¼¶´Ó¸ßµ½µÍ£©£º
+rem   1. ÃüÁîĞĞÎ»ÖÃ²ÎÊı %1~%6
+rem   2. ²Ö¿â¸ùÄ¿Â¼ local.properties ÀïµÄ signing.* / sdk.dir
+rem   3. ½»»¥Ê½ set /p ÌáÊ¾£¨Ö»ÎÊÈ±µÄ£©
 rem
-rem local.properties ç¤ºä¾‹ï¼ˆGradle é£æ ¼è½¬ä¹‰ï¼šå†’å·å†™ \: ï¼Œåæ–œæ å†™åŒå†™ï¼‰ï¼š
+rem local.properties Ê¾Àı£¨Gradle ·ç¸ñ×ªÒå£ºÃ°ºÅĞ´ \: £¬·´Ğ±¸ÜĞ´Ë«Ğ´£©£º
 rem   sdk.dir=D\:\\zzflutter\\AndroidSdk
-rem   java.home=D\:\\AndroidBuildKit\\jdk\\jdk-17.0.2   ï¼ˆå¯çœï¼Œè§ä¸‹æ–¹ JDK æŸ¥æ‰¾é¡ºåºï¼‰
+rem   java.home=D\:\\AndroidBuildKit\\jdk\\jdk-17.0.2   £¨¿ÉÊ¡£¬¼ûÏÂ·½ JDK ²éÕÒË³Ğò£©
 rem   signing.keystore=H\:\\DevData\\android-release-sign\\lucas-release.jks
 rem   signing.alias=lucas-release
 rem   signing.storePassword=xxxx
 rem   signing.keyPassword=xxxx
-rem   signing.inputApk=...     ï¼ˆå¯çœï¼Œé»˜è®¤ assembleRelease äº§ç‰©ï¼‰
-rem   signing.outputApk=...    ï¼ˆå¯çœï¼Œé»˜è®¤ localvault-<versionName>.apkï¼‰
+rem   signing.inputApk=...     £¨¿ÉÊ¡£¬Ä¬ÈÏ assembleRelease ²úÎï£©
+rem   signing.outputApk=...    £¨¿ÉÊ¡£¬Ä¬ÈÏ localvault-<versionName>.apk£©
 rem
-rem ç”¨æ³•ï¼š
-rem   scripts\sign-release.bat                                   :: å…¨è‡ªåŠ¨è¯»é…ç½®
-rem   scripts\sign-release.bat ks.jks alias storePwd keyPwd      :: å‘½ä»¤è¡Œç»™é½
+rem ÓÃ·¨£º
+rem   scripts\sign-release.bat                                   :: È«×Ô¶¯¶ÁÅäÖÃ
+rem   scripts\sign-release.bat ks.jks alias storePwd keyPwd      :: ÃüÁîĞĞ¸øÆë
 rem
-rem æ³¨æ„ï¼šæœ¬è„šæœ¬ä¸å«ä»»ä½• del / rd å‘½ä»¤ï¼Œä¸ä¼šåˆ é™¤ä»»ä½•æ–‡ä»¶ã€‚
-rem       å¯†ç é‡Œè‹¥å«ç™¾åˆ†å·(%)æˆ–åŒå¼•å·(")ï¼Œè¯·æ”¹ç”¨å‘½ä»¤è¡Œå‚æ•°ä¼ å…¥ã€‚
+rem ×¢Òâ£º±¾½Å±¾²»º¬ÈÎºÎ del / rd ÃüÁî£¬²»»áÉ¾³ıÈÎºÎÎÄ¼ş¡£
+rem       ÃÜÂëÀïÈôº¬°Ù·ÖºÅ(%)»òË«ÒıºÅ(")£¬Çë¸ÄÓÃÃüÁîĞĞ²ÎÊı´«Èë¡£
 rem =========================================================================
 
 setlocal DisableDelayedExpansion
-chcp 65001 >nul 2>&1
+chcp 936 >nul 2>&1
 
-rem åˆ‡åˆ°ä»“åº“æ ¹ç›®å½•ï¼ˆè„šæœ¬æ‰€åœ¨ç›®å½•çš„ä¸Šä¸€çº§ï¼‰ï¼Œä¿è¯ç›¸å¯¹è·¯å¾„ä¸€è‡´
+rem ÇĞµ½²Ö¿â¸ùÄ¿Â¼£¨½Å±¾ËùÔÚÄ¿Â¼µÄÉÏÒ»¼¶£©£¬±£Ö¤Ïà¶ÔÂ·¾¶Ò»ÖÂ
 pushd "%~dp0.." || goto :err
 
 set "LP=local.properties"
@@ -44,24 +44,24 @@ set "KEY_PWD=%~4"
 set "INPUT_APK=%~5"
 set "OUTPUT_APK=%~6"
 
-rem ---------- 1. è¯» local.properties ----------
-rem å¿…é¡»ç”¨ usebackqï¼Œå¦åˆ™ in ("local.properties") ä¼šè¢«å½“æˆå­—ç¬¦ä¸²è€Œä¸æ˜¯æ–‡ä»¶
+rem ---------- 1. ¶Á local.properties ----------
+rem ±ØĞëÓÃ usebackq£¬·ñÔò in ("local.properties") »á±»µ±³É×Ö·û´®¶ø²»ÊÇÎÄ¼ş
 if exist "%LP%" (
     for /f "usebackq eol=# tokens=1,* delims==" %%A in ("%LP%") do call :readprop "%%A" "%%B"
-    echo [INFO] å·²è¯»å– %LP%
+    echo [INFO] ÒÑ¶ÁÈ¡ %LP%
 ) else (
-    echo [INFO] æœªæ‰¾åˆ° %LP%ï¼Œæ”¹ç”¨ç¯å¢ƒå˜é‡/äº¤äº’è¾“å…¥
+    echo [INFO] Î´ÕÒµ½ %LP%£¬¸ÄÓÃ»·¾³±äÁ¿/½»»¥ÊäÈë
 )
 
-rem SDK å…œåº•ï¼šlocal.properties æ²¡å†™å°±åƒç¯å¢ƒå˜é‡
+rem SDK ¶µµ×£ºlocal.properties Ã»Ğ´¾Í³Ô»·¾³±äÁ¿
 if not defined SDK_DIR set "SDK_DIR=%ANDROID_HOME%"
 if not defined SDK_DIR set "SDK_DIR=%ANDROID_SDK_ROOT%"
 if not defined SDK_DIR (
-    echo [ERR] æ‰¾ä¸åˆ° Android SDKï¼šlocal.properties æ—  sdk.dirï¼Œç¯å¢ƒå˜é‡ä¹Ÿæ²¡æœ‰ã€‚
+    echo [ERR] ÕÒ²»µ½ Android SDK£ºlocal.properties ÎŞ sdk.dir£¬»·¾³±äÁ¿Ò²Ã»ÓĞ¡£
     goto :err
 )
 
-rem ---------- 2. é€‰ build-toolsï¼ˆä¼˜å…ˆ 35.0.0ï¼Œä¸ CI ä¸€è‡´ï¼‰ ----------
+rem ---------- 2. Ñ¡ build-tools£¨ÓÅÏÈ 35.0.0£¬Óë CI Ò»ÖÂ£© ----------
 set "BT_DIR="
 for %%d in (
     "%SDK_DIR%\build-tools\35.0.0"
@@ -69,15 +69,15 @@ for %%d in (
     "%SDK_DIR%\build-tools\36.1.0"
 ) do if exist "%%~d\apksigner.bat" if not defined BT_DIR set "BT_DIR=%%~d"
 if not defined BT_DIR (
-    echo [ERR] %SDK_DIR%\build-tools ä¸‹æ²¡æœ‰å« apksigner.bat çš„ç‰ˆæœ¬ç›®å½•ã€‚
+    echo [ERR] %SDK_DIR%\build-tools ÏÂÃ»ÓĞº¬ apksigner.bat µÄ°æ±¾Ä¿Â¼¡£
     goto :err
 )
 echo [INFO] Android SDK  = %SDK_DIR%
 echo [INFO] Build-Tools  = %BT_DIR%
 
-rem ---------- 3. å›ºå®š JAVA_HOMEï¼ˆapksigner å¯¹å®¿ä¸» JAVA_HOME å¾ˆæ•æ„Ÿï¼‰ ----------
-rem æŸ¥æ‰¾é¡ºåºï¼šç¯å¢ƒå˜é‡ JAVA_HOME -> local.properties çš„ java.home -> PATH é‡Œçš„ javac
-rem åä¸¤è€…ç”¨äºå…¼å®¹"ç¯å¢ƒå˜é‡å·²é…ç½®ä½†å½“å‰ç»ˆç«¯æ˜¯æ—§è¿›ç¨‹ã€è¯»ä¸åˆ°"çš„æƒ…å†µã€‚
+rem ---------- 3. ¹Ì¶¨ JAVA_HOME£¨apksigner ¶ÔËŞÖ÷ JAVA_HOME ºÜÃô¸Ğ£© ----------
+rem ²éÕÒË³Ğò£º»·¾³±äÁ¿ JAVA_HOME -> local.properties µÄ java.home -> PATH ÀïµÄ javac
+rem ºóÁ½ÕßÓÃÓÚ¼æÈİ"»·¾³±äÁ¿ÒÑÅäÖÃµ«µ±Ç°ÖÕ¶ËÊÇ¾É½ø³Ì¡¢¶Á²»µ½"µÄÇé¿ö¡£
 set "JAVAC_PATH="
 if not defined JAVA_HOME if defined JAVA_HOME_PROP set "JAVA_HOME=%JAVA_HOME_PROP%"
 if not defined JAVA_HOME goto :findjdk
@@ -86,20 +86,20 @@ if exist "%JAVA_HOME%\bin\java.exe" goto :jdkok
 :findjdk
 for /f "delims=" %%i in ('where javac 2^>nul') do if not defined JAVAC_PATH set "JAVAC_PATH=%%i"
 if not defined JAVAC_PATH (
-    echo [ERR] æ‰¾ä¸åˆ° JDKï¼šJAVA_HOME / java.home å‡æ— æ•ˆï¼Œä¸” PATH é‡Œæ²¡æœ‰ javacã€‚
+    echo [ERR] ÕÒ²»µ½ JDK£ºJAVA_HOME / java.home ¾ùÎŞĞ§£¬ÇÒ PATH ÀïÃ»ÓĞ javac¡£
     goto :err
 )
 for %%j in ("%JAVAC_PATH%") do set "JAVA_HOME=%%~dpj.."
 
 :jdkok
 if not exist "%JAVA_HOME%\bin\java.exe" (
-    echo [ERR] %JAVA_HOME% ä¸‹æ²¡æœ‰ java.exeã€‚
+    echo [ERR] %JAVA_HOME% ÏÂÃ»ÓĞ java.exe¡£
     goto :err
 )
 echo [INFO] JAVA_HOME    = %JAVA_HOME%
 set "PATH=%JAVA_HOME%\bin;%BT_DIR%;%PATH%"
 
-rem ---------- 4. é»˜è®¤è¾“å…¥ / è¾“å‡º ----------
+rem ---------- 4. Ä¬ÈÏÊäÈë / Êä³ö ----------
 if not defined INPUT_APK set "INPUT_APK=app\build\outputs\apk\release\app-release-unsigned.apk"
 
 set "VN="
@@ -118,50 +118,50 @@ if not defined OUTPUT_APK (
 )
 
 echo.
-echo === ç­¾åå‚æ•° ===
+echo === Ç©Ãû²ÎÊı ===
 echo  keystore   = %KEYSTORE%
 echo  alias      = %ALIAS%
-if defined STORE_PWD (echo  storePwd   = [å·²è¯»å–]) else (echo  storePwd   = [ç¼º])
-if defined KEY_PWD   (echo  keyPwd     = [å·²è¯»å–]) else (echo  keyPwd     = [ç¼º])
+if defined STORE_PWD (echo  storePwd   = [ÒÑ¶ÁÈ¡]) else (echo  storePwd   = [È±])
+if defined KEY_PWD   (echo  keyPwd     = [ÒÑ¶ÁÈ¡]) else (echo  keyPwd     = [È±])
 echo  input apk  = %INPUT_APK%
 echo  output apk = %OUTPUT_APK%
 echo ================
 echo.
 
-rem ---------- 5. äº¤äº’å¼è¡¥é½ç¼ºå¤±é¡¹ ----------
-if not defined KEYSTORE  set /p "KEYSTORE=   keystore è·¯å¾„ (jks) > "
+rem ---------- 5. ½»»¥Ê½²¹ÆëÈ±Ê§Ïî ----------
+if not defined KEYSTORE  set /p "KEYSTORE=   keystore Â·¾¶ (jks) > "
 if not defined ALIAS     set /p "ALIAS=       key alias         > "
-if not defined STORE_PWD set /p "STORE_PWD=   store å¯†ç         > "
-if not defined KEY_PWD   set /p "KEY_PWD=     key å¯†ç           > "
+if not defined STORE_PWD set /p "STORE_PWD=   store ÃÜÂë        > "
+if not defined KEY_PWD   set /p "KEY_PWD=     key ÃÜÂë          > "
 
 if not defined KEYSTORE goto :badsign
 if not defined ALIAS goto :badsign
 if not defined STORE_PWD goto :badsign
 if not defined KEY_PWD goto :badsign
 if not exist "%KEYSTORE%" (
-    echo [ERR] keystore ä¸å­˜åœ¨ï¼š%KEYSTORE%
+    echo [ERR] keystore ²»´æÔÚ£º%KEYSTORE%
     goto :err
 )
 if not exist "%INPUT_APK%" (
-    echo [ERR] æœªæ‰¾åˆ°æœªç­¾å APKï¼š%INPUT_APK%
-    echo        è¯·å…ˆæ‰§è¡Œ  .\gradlew.bat assembleRelease
+    echo [ERR] Î´ÕÒµ½Î´Ç©Ãû APK£º%INPUT_APK%
+    echo        ÇëÏÈÖ´ĞĞ  .\gradlew.bat assembleRelease
     goto :err
 )
 
-rem ---------- 6. å¯¹é½äº§ç‰©ç›®å½•ï¼ˆbuild ä¸‹ï¼Œå·² gitignoreï¼›åªå†™ä¸åˆ ï¼‰ ----------
+rem ---------- 6. ¶ÔÆë²úÎïÄ¿Â¼£¨build ÏÂ£¬ÒÑ gitignore£»Ö»Ğ´²»É¾£© ----------
 set "WORKDIR=app\build\intermediates\local-sign"
 if not exist "%WORKDIR%" mkdir "%WORKDIR%" >nul 2>&1
 set "ALIGNED_APK=%WORKDIR%\aligned.apk"
 
-rem ---------- 7. zipalignï¼ˆ-P 16 ä¸ CI ä¸€è‡´ï¼Œ16KB é¡µå¯¹é½ï¼‰ ----------
+rem ---------- 7. zipalign£¨-P 16 Óë CI Ò»ÖÂ£¬16KB Ò³¶ÔÆë£© ----------
 echo [1/3] zipalign -P 16 -f 4
 call "%BT_DIR%\zipalign.exe" -P 16 -f 4 "%INPUT_APK%" "%ALIGNED_APK%"
 if errorlevel 1 (
-    echo [ERR] zipalign å¤±è´¥
+    echo [ERR] zipalign Ê§°Ü
     goto :err
 )
 
-rem ---------- 8. apksigner signï¼ˆå¯†ç èµ°ç¯å¢ƒå˜é‡ï¼Œä¸è½åœ¨å‘½ä»¤è¡Œï¼‰ ----------
+rem ---------- 8. apksigner sign£¨ÃÜÂë×ß»·¾³±äÁ¿£¬²»ÂäÔÚÃüÁîĞĞ£© ----------
 echo [2/3] apksigner sign -^> "%OUTPUT_APK%"
 set "SIGNING_STORE_PASSWORD=%STORE_PWD%"
 set "SIGNING_KEY_PASSWORD=%KEY_PWD%"
@@ -169,36 +169,36 @@ call "%BT_DIR%\apksigner.bat" sign --ks "%KEYSTORE%" --ks-key-alias "%ALIAS%" --
 set "SIGNING_STORE_PASSWORD="
 set "SIGNING_KEY_PASSWORD="
 if errorlevel 1 (
-    echo [ERR] apksigner sign å¤±è´¥ï¼šé€šå¸¸æ˜¯å¯†ç æˆ– alias ä¸å¯¹ã€‚
+    echo [ERR] apksigner sign Ê§°Ü£ºÍ¨³£ÊÇÃÜÂë»ò alias ²»¶Ô¡£
     goto :err
 )
 
-rem ---------- 9. verify + è¯ä¹¦æŒ‡çº¹ ----------
+rem ---------- 9. verify + Ö¤ÊéÖ¸ÎÆ ----------
 echo [3/3] apksigner verify --print-certs
 call "%BT_DIR%\apksigner.bat" verify --print-certs "%OUTPUT_APK%"
 if errorlevel 1 (
-    echo [ERR] apksigner verify å¤±è´¥
+    echo [ERR] apksigner verify Ê§°Ü
     goto :err
 )
 
 echo.
-echo [OK] å·²ç”Ÿæˆç­¾å APKï¼š%OUTPUT_APK%
-echo      è¯·æŠŠä¸Šé¢ "SHA-256 digest" ä¸ README ä¸­çš„å‘å¸ƒèº«ä»½æ¯”å¯¹ï¼š
+echo [OK] ÒÑÉú³ÉÇ©Ãû APK£º%OUTPUT_APK%
+echo      Çë°ÑÉÏÃæ "SHA-256 digest" Óë README ÖĞµÄ·¢²¼Éí·İ±È¶Ô£º
 echo      94BBE8E756CD22630839F067D6D2CB76D79936E002A7E59ADB15E8DCF150B4A9
-echo      ä¸€è‡´ = ä¸ CI å‘å¸ƒåŒ…åŒç­¾åï¼Œå¯è¦†ç›–å‡çº§ã€‚
+echo      Ò»ÖÂ = Óë CI ·¢²¼°üÍ¬Ç©Ãû£¬¿É¸²¸ÇÉı¼¶¡£
 echo.
-echo æ–‡ä»¶ SHA-256ï¼š
+echo ÎÄ¼ş SHA-256£º
 PowerShell -NoProfile -Command "(Get-FileHash -Algorithm SHA256 '%OUTPUT_APK%').Hash"
 
 popd
 endlocal
 exit /b 0
 
-rem ===================== å­è¿‡ç¨‹ï¼šè§£æ local.properties ä¸€è¡Œ =====================
+rem ===================== ×Ó¹ı³Ì£º½âÎö local.properties Ò»ĞĞ =====================
 :readprop
 set "K=%~1"
 set "V=%~2"
-rem è¿˜åŸ Gradle è½¬ä¹‰ï¼š\\ -> \ ï¼Œ\: -> :
+rem »¹Ô­ Gradle ×ªÒå£º\\ -> \ £¬\: -> :
 set "V=%V:\\=\%"
 set "V=%V:\:=:%"
 if /i "%K%"=="sdk.dir"             if not defined SDK_DIR   set "SDK_DIR=%V%"
@@ -212,7 +212,7 @@ if /i "%K%"=="signing.outputApk"   if not defined OUTPUT_APK set "OUTPUT_APK=%V%
 goto :eof
 
 :badsign
-echo [ERR] ç­¾åå‚æ•°ä¸å®Œæ•´ï¼ˆkeystore / alias / å¯†ç  ç¼ºå¤±ï¼‰ã€‚
+echo [ERR] Ç©Ãû²ÎÊı²»ÍêÕû£¨keystore / alias / ÃÜÂë È±Ê§£©¡£
 goto :err
 
 :err
