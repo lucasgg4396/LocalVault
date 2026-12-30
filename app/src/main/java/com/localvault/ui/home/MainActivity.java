@@ -57,6 +57,10 @@ public class MainActivity extends BaseActivity {
     private HorizontalScrollView categoryScroll;
     private ImageButton filterButton;
     private View passwordBanner;
+    private LinearLayout selectionBar;
+    private TextView selectionCount;
+    private TextView selectionAll;
+    private TextView selectionDelete;
 
     private List<VaultRecord> allRecords = new ArrayList<>();
     private final Set<String> selectedTags = new HashSet<>();
@@ -68,6 +72,9 @@ public class MainActivity extends BaseActivity {
         @Override
         public void run() {
             query = searchInput.getText().toString();
+            if (adapter != null) {
+                adapter.clearSelection();
+            }
             applyFilter();
         }
     };
@@ -104,17 +111,92 @@ public class MainActivity extends BaseActivity {
         categoryScroll = findViewById(R.id.category_scroll);
         filterButton = findViewById(R.id.filter_tags);
         passwordBanner = findViewById(R.id.password_banner);
+        selectionBar = findViewById(R.id.selection_bar);
+        selectionCount = findViewById(R.id.selection_count);
+        selectionAll = findViewById(R.id.selection_all);
+        selectionDelete = findViewById(R.id.selection_delete);
         ListView list = findViewById(R.id.record_list);
 
         adapter = new RecordListAdapter(this);
+        adapter.setOnRecordActionListener(new RecordListAdapter.OnRecordActionListener() {
+            @Override
+            public void onDelete(VaultRecord record) {
+                adapter.setActionRecord(null);
+                confirmDelete(record);
+            }
+
+            @Override
+            public void onMultiSelect() {
+                adapter.setActionRecord(null);
+                enterSelectionMode();
+            }
+        });
         list.setAdapter(adapter);
+        list.setOnScrollListener(new android.widget.AbsListView.OnScrollListener() {
+            @Override
+            public void onScrollStateChanged(android.widget.AbsListView view, int scrollState) {
+                if (scrollState != android.widget.AbsListView.OnScrollListener.SCROLL_STATE_IDLE) {
+                    adapter.setActionRecord(null);
+                }
+            }
+
+            @Override
+            public void onScroll(android.widget.AbsListView view, int firstVisibleItem,
+                                 int visibleItemCount, int totalItemCount) {
+            }
+        });
         list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                // 操作条展开时，点任意条目先收起它，避免误触进入详情
+                if (adapter.hasAction()) {
+                    adapter.setActionRecord(null);
+                    return;
+                }
                 VaultRecord record = adapter.getItem(position);
+                if (adapter.isSelectionMode()) {
+                    adapter.toggleSelected(record.id);
+                    updateSelectionBar();
+                    return;
+                }
                 Intent intent = new Intent(MainActivity.this, RecordDetailActivity.class);
                 intent.putExtra(RecordDetailActivity.EXTRA_RECORD_ID, record.id);
                 startActivity(intent);
+            }
+        });
+        list.setOnItemLongClickListener(new android.widget.AdapterView.OnItemLongClickListener() {
+            @Override
+            public boolean onItemLongClick(android.widget.AdapterView<?> parent, View view,
+                                           int position, long id) {
+                VaultRecord record = adapter.getItem(position);
+                if (adapter.isSelectionMode()) {
+                    adapter.toggleSelected(record.id);
+                    updateSelectionBar();
+                } else {
+                    // 直接在条目内展开操作条，长按其它条目会顺手切换过去
+                    adapter.setActionRecord(record.id);
+                }
+                return true;
+            }
+        });
+
+        selectionAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                adapter.selectAll(!adapter.isAllSelected());
+                updateSelectionBar();
+            }
+        });
+        selectionDelete.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmDeleteSelected();
+            }
+        });
+        findViewById(R.id.selection_cancel).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                exitSelectionMode();
             }
         });
 
@@ -223,6 +305,8 @@ public class MainActivity extends BaseActivity {
             @Override
             public void onClick(View v) {
                 selectedCategory = category;
+                // 勾选状态只属于当前分类：换分类即全部重置，避免"全选"跨分类残留
+                adapter.clearSelection();
                 rebuildCategoryChips();
                 applyFilter();
             }
@@ -298,6 +382,7 @@ public class MainActivity extends BaseActivity {
                     }
                 }
                 updateFilterButton();
+                adapter.clearSelection();
                 applyFilter();
             }
         };
@@ -379,7 +464,118 @@ public class MainActivity extends BaseActivity {
         return divider;
     }
 
+    private void confirmDelete(final VaultRecord record) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_confirm_title)
+                .setMessage(R.string.delete_confirm_message)
+                .setPositiveButton(R.string.delete, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        deleteRecords(java.util.Collections.singletonList(record));
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** 进入多选：条目尾部出现勾选框，底部弹出计数与批量操作条。 */
+    private void enterSelectionMode() {
+        adapter.setSelectionMode(true);
+        updateSelectionBar();
+    }
+
+    private void exitSelectionMode() {
+        if (adapter != null && adapter.isSelectionMode()) {
+            adapter.setSelectionMode(false);
+        }
+        updateSelectionBar();
+    }
+
+    private void updateSelectionBar() {
+        if (selectionBar == null || adapter == null) {
+            return;
+        }
+        boolean mode = adapter.isSelectionMode();
+        selectionBar.setVisibility(mode ? View.VISIBLE : View.GONE);
+        if (!mode) {
+            return;
+        }
+        int count = adapter.selectedCount();
+        selectionCount.setText(getString(R.string.selected_count, count));
+        // 全部选中后按钮变为「取消全选」，一眼能看出再点一次是反向操作
+        selectionAll.setText(adapter.isAllSelected()
+                ? R.string.deselect_all : R.string.select_all);
+        selectionDelete.setAlpha(count == 0 ? 0.4f : 1f);
+    }
+
+    private void confirmDeleteSelected() {
+        final List<VaultRecord> targets = adapter.selectedRecords();
+        if (targets.isEmpty()) {
+            UiUtil.toast(this, R.string.select_none);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete_selected_title)
+                .setMessage(getString(R.string.delete_selected_message, targets.size()))
+                .setPositiveButton(R.string.delete, new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface dialog, int which) {
+                        deleteRecords(targets);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /**
+     * 单条与批量共用。
+     *
+     * <p>records 只包含当前列表里可见的勾选项：切换分类 / 搜索 / 标签筛选后，隐藏行的勾选
+     * 已被裁剪掉，所以永远不会删到用户当前看不到的记录。</p>
+     *
+     * <p>删除完成后：分类筛在「全部」时退出多选回到浏览；筛在具体分类时保持多选状态，
+     * 方便接着切到别的分类继续删。</p>
+     */
+    private void deleteRecords(List<VaultRecord> records) {
+        int done = 0;
+        for (VaultRecord r : records) {
+            try {
+                repository.deleteRecord(r.id);
+                done++;
+            } catch (Exception ignored) {
+                // 单条失败不影响其余记录，最后按成功条数提示
+            }
+        }
+        if (done == 1) {
+            UiUtil.toast(this, R.string.record_deleted);
+        } else if (done > 1) {
+            UiUtil.toast(this, getString(R.string.records_deleted, done));
+        }
+        reload();
+        if (selectedCategory == null) {
+            exitSelectionMode();
+        }
+        updateSelectionBar();
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (adapter != null && adapter.hasAction()) {
+            adapter.setActionRecord(null);
+            return;
+        }
+        if (adapter != null && adapter.isSelectionMode()) {
+            exitSelectionMode();
+            return;
+        }
+        super.onBackPressed();
+    }
+
     private void applyFilter() {
+        // 列表内容变化时收起长按操作条，避免它挂在不存在的条目上
+        if (adapter != null) {
+            adapter.setActionRecord(null);
+        }
         List<VaultRecord> base = query.trim().isEmpty()
                 ? allRecords
                 : repository.search(query);
@@ -408,6 +604,7 @@ public class MainActivity extends BaseActivity {
             filtered.add(r);
         }
         adapter.setItems(filtered);
+        updateSelectionBar();
         resultCount.setText(getString(R.string.result_count, filtered.size()));
         boolean empty = filtered.isEmpty();
         emptyText.setVisibility(empty ? View.VISIBLE : View.GONE);

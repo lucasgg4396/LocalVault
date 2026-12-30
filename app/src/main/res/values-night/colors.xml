@@ -21,4 +21,11 @@
     <color name="warning_text">#FFD08A</color>
     <color name="warning_stroke">#8A6420</color>
     <color name="banner_action">#F08A3C</color>
+    <!-- 长按气泡：深色背景下用比背景亮一档的中性底 + 浅色字 -->
+    <color name="popup_bg">#333B46</color>
+    <color name="popup_text">#F2F5F8</color>
+    <color name="popup_destructive">#FF8A80</color>
+    <color name="popup_divider">#33FFFFFF</color>
+    <color name="popup_ripple">#33FFFFFF</color>
+    <color name="item_pressed">#333B46</color>
 </resources>

@@ -56,7 +56,8 @@
     <string name="registered_at_hint">Plain text, e.g. 2024-03-15</string>
     <string name="created_at">Created</string>
     <string name="updated_at">Modified</string>
-    <string name="name_required">Topic and username are required</string>
+    <string name="topic_required">Topic is required</string>
+    <string name="login_name_required">Login name is required</string>
     <string name="show_password">Show password</string>
     <string name="hide_password">Hide password</string>
     <string name="copy">Copy</string>
@@ -291,5 +292,14 @@
     <string name="choose_directory">Choose again</string>
     <string name="export_saved_to">Saved to %1$s/%2$s</string>
     <string name="export_dir_invalid">Folder permission expired; please choose the folder again</string>
+
+    <!-- Long-press actions and multi-select delete -->
+    <string name="multi_select">Multi-select</string>
+    <string name="select_record">Select record</string>
+    <string name="deselect_all">Deselect all</string>
+    <string name="select_none">Select records first</string>
+    <string name="delete_selected_title">Delete selected records</string>
+    <string name="delete_selected_message">Delete the %1$d selected record(s)? This action cannot be undone.</string>
+    <string name="records_deleted">Deleted %1$d records</string>
     
 </resources>

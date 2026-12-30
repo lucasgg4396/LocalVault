@@ -31,4 +31,12 @@
     <!-- 通用触摸反馈色（约 8% 主色） -->
     <color name="ripple">#141F5B8A</color>
     <color name="error">#B3261E</color>
+    <!-- 长按气泡：浅蓝灰底 + 深色字，比白卡片略沉一点，靠颜色区分而不靠阴影 -->
+    <color name="popup_bg">#E8EFF7</color>
+    <color name="popup_text">#1F2933</color>
+    <color name="popup_destructive">#C0392B</color>
+    <color name="popup_divider">#C9D6E4</color>
+    <color name="popup_ripple">#1F1F5B8A</color>
+    <!-- 条目按下态：静态浅灰蓝，替代 ripple 的闪动 -->
+    <color name="item_pressed">#ECF1F7</color>
 </resources>

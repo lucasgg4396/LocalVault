@@ -31,6 +31,17 @@
                 android:inputType="text"
                 android:maxLines="1" />
 
+            <!-- 必填校验红字：只有点保存且为空时才出现，输入后自动消失 -->
+            <TextView
+                android:id="@+id/edit_topic_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/topic_required"
+                android:textColor="@color/error"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
             <TextView
                 style="@style/FieldLabel"
                 android:text="@string/login_name" />
@@ -41,6 +52,16 @@
                 android:hint="@string/login_name"
                 android:inputType="text"
                 android:maxLines="1" />
+
+            <TextView
+                android:id="@+id/edit_login_name_error"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/login_name_required"
+                android:textColor="@color/error"
+                android:textSize="12sp"
+                android:visibility="gone" />
 
             <TextView
                 style="@style/FieldLabel"

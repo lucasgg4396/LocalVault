@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 条目右侧操作面板：四角圆角与卡片一致（14dp），四周留 4dp 间隙，浮在条目上更明显 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/popup_bg" />
+    <corners android:radius="14dp" />
+</shape>

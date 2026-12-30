@@ -58,10 +58,12 @@ public class RecordEditActivity extends BaseActivity {
     private boolean saving;
 
     private EditText topicInput;
+    private TextView topicError;
     private AutoCompleteTextView categoryInput;
     private EditText appInput;
     private EditText websiteInput;
     private EditText loginNameInput;
+    private TextView loginNameError;
     private EditText passwordInput;
     private TextView passwordError;
     private EditText secretInput;
@@ -152,6 +154,10 @@ public class RecordEditActivity extends BaseActivity {
 
         refreshPasswordError();
 
+        // 必填项改用输入框下方红字提示，重新输入内容即消失
+        topicInput.addTextChangedListener(hideErrorWatcher(topicError));
+        loginNameInput.addTextChangedListener(hideErrorWatcher(loginNameError));
+
         // 备注高度自适应，但最大不超过屏幕的 60%，超出后内部滚动
         int lineHeight = Math.max(notesInput.getLineHeight(), UiUtil.dp(this, 20));
         int screenHeight = getResources().getDisplayMetrics().heightPixels;
@@ -188,10 +194,12 @@ public class RecordEditActivity extends BaseActivity {
 
     private void bindViews() {
         topicInput = findViewById(R.id.edit_topic);
+        topicError = findViewById(R.id.edit_topic_error);
         categoryInput = findViewById(R.id.edit_category);
         appInput = findViewById(R.id.edit_app);
         websiteInput = findViewById(R.id.edit_website);
         loginNameInput = findViewById(R.id.edit_login_name);
+        loginNameError = findViewById(R.id.edit_login_name_error);
         passwordInput = findViewById(R.id.edit_password);
         passwordError = findViewById(R.id.edit_password_error);
         secretInput = findViewById(R.id.edit_secret);
@@ -471,6 +479,26 @@ public class RecordEditActivity extends BaseActivity {
         return UiUtil.passwordFormatError(password, 0) == 0;
     }
 
+    /** 输入内容后自动收起对应的必填红字提示。 */
+    private TextWatcher hideErrorWatcher(final TextView error) {
+        return new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (error.getVisibility() == View.VISIBLE && !s.toString().trim().isEmpty()) {
+                    error.setVisibility(View.GONE);
+                }
+            }
+        };
+    }
+
     private void refreshPasswordError() {
         if (isPasswordValid(passwordInput.getText().toString())) {
             passwordError.setVisibility(View.GONE);
@@ -490,9 +518,12 @@ public class RecordEditActivity extends BaseActivity {
             passwordInput.requestFocus();
             return;
         }
-        if (updated.topic.isEmpty() || updated.loginName.isEmpty()) {
-            UiUtil.toast(this, R.string.name_required);
-            if (updated.topic.isEmpty()) {
+        boolean topicMissing = updated.topic.isEmpty();
+        boolean loginMissing = updated.loginName.isEmpty();
+        topicError.setVisibility(topicMissing ? View.VISIBLE : View.GONE);
+        loginNameError.setVisibility(loginMissing ? View.VISIBLE : View.GONE);
+        if (topicMissing || loginMissing) {
+            if (topicMissing) {
                 topicInput.requestFocus();
             } else {
                 loginNameInput.requestFocus();
