@@ -114,51 +114,55 @@
 
         <LinearLayout style="@style/Card">
 
+            <TextView
+                style="@style/FieldLabel"
+                android:text="@string/password" />
+
+            <!-- 密码输入行：输入框外观由外层容器提供，生成/显隐按钮垂直居中排在框内 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_input"
                 android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <TextView
-                    style="@style/FieldLabel"
-                    android:layout_width="0dp"
-                    android:layout_weight="1"
-                    android:text="@string/password" />
-
-                <Button
-                    android:id="@+id/generate_password"
-                    style="@style/SecondaryButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:minWidth="0dp"
-                    android:paddingLeft="12dp"
-                    android:paddingRight="12dp"
-                    android:text="@string/generate"
-                    android:textSize="11sp" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+                android:minHeight="44dp"
+                android:orientation="horizontal"
+                android:paddingLeft="12dp"
+                android:paddingRight="2dp">
 
                 <EditText
                     android:id="@+id/edit_password"
-                    style="@style/InputField"
                     android:layout_width="0dp"
+                    android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:background="@null"
                     android:hint="@string/password"
                     android:importantForAutofill="no"
                     android:inputType="textPassword"
-                    android:maxLines="1" />
+                    android:maxLines="1"
+                    android:minHeight="40dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/generate_password"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:paddingLeft="8dp"
+                    android:paddingTop="8dp"
+                    android:paddingRight="8dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/generate"
+                    android:textColor="@color/primary"
+                    android:textSize="12sp" />
 
                 <ImageButton
                     android:id="@+id/toggle_password"
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:layout_marginLeft="6dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:background="?android:attr/selectableItemBackgroundBorderless"
                     android:contentDescription="@string/show_password"
                     android:padding="8dp"
@@ -202,18 +206,21 @@
 
         <LinearLayout style="@style/Card">
 
+            <!-- 空容器即使高度为 0 也会叠加自身 marginTop，所以容器不设上边距，
+                 顶部留白统一由按钮 / 字段项的 marginTop 提供 -->
             <LinearLayout
                 android:id="@+id/custom_fields_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
+            <!-- 空状态时按钮就是卡片首个内容，上边距与有字段时首项 marginTop 保持 10dp 一致 -->
             <Button
                 android:id="@+id/add_custom_field"
                 style="@style/SecondaryButton"
                 android:layout_width="wrap_content"
                 android:layout_height="40dp"
-                android:layout_marginTop="4dp"
+                android:layout_marginTop="10dp"
                 android:minWidth="0dp"
                 android:paddingLeft="16dp"
                 android:paddingRight="16dp"

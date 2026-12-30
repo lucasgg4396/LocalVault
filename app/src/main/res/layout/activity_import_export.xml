@@ -19,20 +19,21 @@
             style="@style/Card"
             android:padding="16dp">
 
+            <!-- JSON 为默认主推格式：实心按钮置于首位，TXT 退为描边按钮 -->
             <Button
-                android:id="@+id/export_txt_button"
+                android:id="@+id/export_json_button"
                 style="@style/PrimaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:text="@string/export_txt" />
+                android:text="@string/export_json" />
 
             <Button
-                android:id="@+id/export_json_button"
+                android:id="@+id/export_txt_button"
                 style="@style/SecondaryButton"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="10dp"
-                android:text="@string/export_json" />
+                android:text="@string/export_txt" />
 
             <TextView
                 android:layout_width="match_parent"
