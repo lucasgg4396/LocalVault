@@ -8,7 +8,7 @@
     <string name="unlock">解锁</string>
     <string name="unlock_with_fingerprint">使用指纹解锁</string>
     <string name="password_too_short">主密码至少需要 4 个字符</string>
-    <string name="password_invalid_chars">密码只能包含字母、数字和 !@#$%^&amp;*()_+={}[];:,?</string>
+    <string name="password_invalid_chars">密码只能包含字母、数字和 !@#$%^&amp;*()_+={}[];:,?.</string>
     <string name="password_mismatch">两次输入的密码不一致</string>
     <string name="wrong_password">主密码错误</string>
     <string name="vault_created">密码库已创建</string>
@@ -35,7 +35,7 @@
     <string name="website">网站</string>
     <string name="login_name">登录名</string>
     <string name="password">密码</string>
-    <string name="password_chars_hint">可用字符：A-Z a-z 0-9 与 !@#$%^&amp;*()_+={}[];:,?</string>
+    <string name="password_chars_hint">可用字符：A-Z a-z 0-9 与 !@#$%^&amp;*()_+={}[];:,?.</string>
     <string name="secret_key">附加密钥</string>
     <string name="phone">手机号</string>
     <string name="email">邮箱</string>

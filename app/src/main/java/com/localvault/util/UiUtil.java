@@ -136,8 +136,8 @@ public final class UiUtil {
         return sb.toString();
     }
 
-    /** 密码允许的字符：a-z A-Z 0-9 与 !@#$%^&*()_+={}[];:,? */
-    private static final String PASSWORD_SYMBOLS = "!@#$%^&*()_+={}[];:,?";
+    /** 密码允许的字符：a-z A-Z 0-9 与 !@#$%^&*()_+={}[];:,?. */
+    private static final String PASSWORD_SYMBOLS = "!@#$%^&*()_+={}[];:,?.";
 
     public static boolean isAllowedPasswordChar(char c) {
         if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {

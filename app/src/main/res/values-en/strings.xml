@@ -8,7 +8,7 @@
     <string name="unlock">Unlock</string>
     <string name="unlock_with_fingerprint">Unlock with fingerprint</string>
     <string name="password_too_short">Master password must be at least 4 characters</string>
-    <string name="password_invalid_chars">Password may only contain letters, digits, and !@#$%^&amp;*()_+={}[];:,?</string>
+    <string name="password_invalid_chars">Password may only contain letters, digits, and !@#$%^&amp;*()_+={}[];:,?.</string>
     <string name="password_mismatch">The two passwords do not match</string>
     <string name="wrong_password">Wrong master password</string>
     <string name="vault_created">Vault created</string>
@@ -35,7 +35,7 @@
     <string name="website">Website</string>
     <string name="login_name">Login name</string>
     <string name="password">Password</string>
-    <string name="password_chars_hint">Allowed characters: A-Z a-z 0-9 and !@#$%^&amp;*()_+={}[];:,?</string>
+    <string name="password_chars_hint">Allowed characters: A-Z a-z 0-9 and !@#$%^&amp;*()_+={}[];:,?.</string>
     <string name="secret_key">Additional secret</string>
     <string name="phone">Phone</string>
     <string name="email">Email</string>
