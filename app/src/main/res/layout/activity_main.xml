@@ -173,7 +173,6 @@
             android:clipToPadding="false"
             android:divider="@android:color/transparent"
             android:dividerHeight="6dp"
-            android:fastScrollEnabled="true"
             android:listSelector="@android:color/transparent"
             android:paddingLeft="16dp"
             android:paddingRight="16dp"
