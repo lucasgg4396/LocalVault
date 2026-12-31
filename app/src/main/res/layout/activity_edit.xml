@@ -196,7 +196,7 @@
                 android:gravity="top"
                 android:hint="@string/secret_key"
                 android:importantForAutofill="no"
-                android:inputType="textMultiLine|textVisiblePassword"
+                android:inputType="textMultiLine"
                 android:maxLines="4" />
         </LinearLayout>
 
@@ -329,7 +329,7 @@
                 android:id="@+id/edit_two_factor_secret"
                 style="@style/InputField"
                 android:importantForAutofill="no"
-                android:inputType="textVisiblePassword"
+                android:inputType="text"
                 android:maxLines="1" />
 
             <TextView
@@ -340,7 +340,7 @@
                 android:id="@+id/edit_two_factor_recovery"
                 style="@style/InputField"
                 android:importantForAutofill="no"
-                android:inputType="textVisiblePassword"
+                android:inputType="text"
                 android:maxLines="2" />
 
             <TextView

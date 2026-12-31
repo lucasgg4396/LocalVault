@@ -27,11 +27,17 @@ public class RecordListAdapter extends BaseAdapter {
     private String actionRecordId;
     private OnRecordActionListener actionListener;
 
-    /** 条目内操作条的回调，由界面层处理删除二次确认与进入多选。 */
+    /** 条目内操作条的回调，由界面层处理删除二次确认、手动排序与进入多选。 */
     public interface OnRecordActionListener {
         void onDelete(VaultRecord record);
 
         void onMultiSelect();
+
+        /** 上挪一位。 */
+        void onMoveUp(VaultRecord record);
+
+        /** 下挪一位。 */
+        void onMoveDown(VaultRecord record);
     }
 
     public void setOnRecordActionListener(OnRecordActionListener listener) {
@@ -151,6 +157,8 @@ public class RecordListAdapter extends BaseAdapter {
         ImageView check;
         View actions;
         TextView deleteAction;
+        TextView upAction;
+        TextView downAction;
         TextView multiAction;
     }
 
@@ -167,6 +175,8 @@ public class RecordListAdapter extends BaseAdapter {
             holder.check = convertView.findViewById(R.id.item_check);
             holder.actions = convertView.findViewById(R.id.item_actions);
             holder.deleteAction = convertView.findViewById(R.id.item_action_delete);
+            holder.upAction = convertView.findViewById(R.id.item_action_up);
+            holder.downAction = convertView.findViewById(R.id.item_action_down);
             holder.multiAction = convertView.findViewById(R.id.item_action_multi);
             holder.deleteAction.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -174,6 +184,24 @@ public class RecordListAdapter extends BaseAdapter {
                     Object tag = v.getTag();
                     if (actionListener != null && tag instanceof VaultRecord) {
                         actionListener.onDelete((VaultRecord) tag);
+                    }
+                }
+            });
+            holder.upAction.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Object tag = v.getTag();
+                    if (actionListener != null && tag instanceof VaultRecord) {
+                        actionListener.onMoveUp((VaultRecord) tag);
+                    }
+                }
+            });
+            holder.downAction.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Object tag = v.getTag();
+                    if (actionListener != null && tag instanceof VaultRecord) {
+                        actionListener.onMoveDown((VaultRecord) tag);
                     }
                 }
             });
@@ -240,6 +268,11 @@ public class RecordListAdapter extends BaseAdapter {
 
         // 长按操作条：同一时刻只展开一条，点击按钮时通过 tag 取到对应记录
         holder.deleteAction.setTag(r);
+        holder.upAction.setTag(r);
+        holder.downAction.setTag(r);
+        // 列表首条不能再上移、末条不能再下移，直接不显示对应按钮
+        holder.upAction.setVisibility(position > 0 ? View.VISIBLE : View.GONE);
+        holder.downAction.setVisibility(position < items.size() - 1 ? View.VISIBLE : View.GONE);
         holder.actions.setVisibility(!selectionMode && r.id.equals(actionRecordId)
                 ? View.VISIBLE : View.GONE);
         return convertView;

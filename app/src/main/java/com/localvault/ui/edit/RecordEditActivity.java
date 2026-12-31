@@ -24,6 +24,7 @@ import android.widget.TextView;
 import com.localvault.R;
 import com.localvault.VaultApp;
 import com.localvault.codec.RecordCodec;
+import com.localvault.importexport.ImportPlanner;
 import com.localvault.model.CustomField;
 import com.localvault.model.VaultRecord;
 import com.localvault.repository.VaultRepository;
@@ -36,6 +37,7 @@ import org.json.JSONException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class RecordEditActivity extends BaseActivity {
 
@@ -85,6 +87,11 @@ public class RecordEditActivity extends BaseActivity {
     private LinearLayout customContainer;
 
     private String initialSignature;
+    /** 载入时的账号标识，用于判断本次保存是否改动了主题 / 登录名。 */
+    private String originalTopic;
+    private String originalLoginName;
+    /** 判重红字是否正在显示，任意输入变化后收起。 */
+    private boolean duplicateHintShown;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -117,6 +124,8 @@ public class RecordEditActivity extends BaseActivity {
         }
 
         setTitle(isNew ? R.string.add_record : R.string.edit_record);
+        originalTopic = record.topic;
+        originalLoginName = record.loginName;
         fillForm();
 
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(this,
@@ -156,7 +165,9 @@ public class RecordEditActivity extends BaseActivity {
 
         // 必填项改用输入框下方红字提示，重新输入内容即消失
         topicInput.addTextChangedListener(hideErrorWatcher(topicError));
+        topicInput.addTextChangedListener(clearDuplicateHintWatcher());
         loginNameInput.addTextChangedListener(hideErrorWatcher(loginNameError));
+        loginNameInput.addTextChangedListener(clearDuplicateHintWatcher());
 
         // 备注高度自适应，但最大不超过屏幕的 60%，超出后内部滚动
         int lineHeight = Math.max(notesInput.getLineHeight(), UiUtil.dp(this, 20));
@@ -499,6 +510,55 @@ public class RecordEditActivity extends BaseActivity {
         };
     }
 
+    /** 主题或登录名变化后收起判重红字。 */
+    private TextWatcher clearDuplicateHintWatcher() {
+        return new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (duplicateHintShown) {
+                    duplicateHintShown = false;
+                    loginNameError.setVisibility(View.GONE);
+                }
+            }
+        };
+    }
+
+    /**
+     * 主题 + 登录名是账号唯一标识：新增（含复制）必然判重；
+     * 编辑仅在标识被改动时判重，避免既有的历史重复记录无法保存。
+     */
+    private boolean duplicatesExisting(VaultRecord candidate) {
+        if (!isNew && sameIdentity(originalTopic, candidate.topic)
+                && sameIdentity(originalLoginName, candidate.loginName)) {
+            return false;
+        }
+        for (VaultRecord other : repository.listRecords()) {
+            if (other.id.equals(candidate.id)) {
+                continue;
+            }
+            if (ImportPlanner.isDuplicate(candidate, other)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean sameIdentity(String a, String b) {
+        return norm(a).equals(norm(b));
+    }
+
+    private static String norm(String s) {
+        return s == null ? "" : s.trim().toLowerCase(Locale.ROOT);
+    }
+
     private void refreshPasswordError() {
         if (isPasswordValid(passwordInput.getText().toString())) {
             passwordError.setVisibility(View.GONE);
@@ -520,14 +580,25 @@ public class RecordEditActivity extends BaseActivity {
         }
         boolean topicMissing = updated.topic.isEmpty();
         boolean loginMissing = updated.loginName.isEmpty();
+        duplicateHintShown = false;
         topicError.setVisibility(topicMissing ? View.VISIBLE : View.GONE);
         loginNameError.setVisibility(loginMissing ? View.VISIBLE : View.GONE);
         if (topicMissing || loginMissing) {
             if (topicMissing) {
+                topicError.setText(R.string.topic_required);
                 topicInput.requestFocus();
-            } else {
+            }
+            if (loginMissing) {
+                loginNameError.setText(R.string.login_name_required);
                 loginNameInput.requestFocus();
             }
+            return;
+        }
+        if (duplicatesExisting(updated)) {
+            duplicateHintShown = true;
+            loginNameError.setText(R.string.duplicate_identity);
+            loginNameError.setVisibility(View.VISIBLE);
+            loginNameInput.requestFocus();
             return;
         }
         saving = true;

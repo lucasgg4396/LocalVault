@@ -92,7 +92,7 @@
     <!-- 长按操作面板：贴条目右侧，四周留 4dp 间隙，不贴满，浮起来更明显 -->
     <LinearLayout
         android:id="@+id/item_actions"
-        android:layout_width="128dp"
+        android:layout_width="wrap_content"
         android:layout_height="match_parent"
         android:layout_gravity="end"
         android:layout_marginTop="4dp"
@@ -105,7 +105,7 @@
 
         <TextView
             android:id="@+id/item_action_delete"
-            android:layout_width="64dp"
+            android:layout_width="58dp"
             android:layout_height="match_parent"
             android:background="@drawable/bg_popup_item"
             android:gravity="center"
@@ -119,8 +119,38 @@
             android:background="@color/popup_divider" />
 
         <TextView
+            android:id="@+id/item_action_up"
+            android:layout_width="52dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_popup_item"
+            android:gravity="center"
+            android:text="@string/move_up"
+            android:textColor="@color/popup_text"
+            android:textSize="13sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="18dp"
+            android:background="@color/popup_divider" />
+
+        <TextView
+            android:id="@+id/item_action_down"
+            android:layout_width="52dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/bg_popup_item"
+            android:gravity="center"
+            android:text="@string/move_down"
+            android:textColor="@color/popup_text"
+            android:textSize="13sp" />
+
+        <View
+            android:layout_width="1dp"
+            android:layout_height="18dp"
+            android:background="@color/popup_divider" />
+
+        <TextView
             android:id="@+id/item_action_multi"
-            android:layout_width="63dp"
+            android:layout_width="58dp"
             android:layout_height="match_parent"
             android:background="@drawable/bg_popup_item_right"
             android:gravity="center"

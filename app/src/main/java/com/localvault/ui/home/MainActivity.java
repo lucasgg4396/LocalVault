@@ -130,6 +130,16 @@ public class MainActivity extends BaseActivity {
                 adapter.setActionRecord(null);
                 enterSelectionMode();
             }
+
+            @Override
+            public void onMoveUp(VaultRecord record) {
+                moveRecord(record, true);
+            }
+
+            @Override
+            public void onMoveDown(VaultRecord record) {
+                moveRecord(record, false);
+            }
         });
         list.setAdapter(adapter);
         list.setOnScrollListener(new android.widget.AbsListView.OnScrollListener() {
@@ -556,6 +566,18 @@ public class MainActivity extends BaseActivity {
             exitSelectionMode();
         }
         updateSelectionBar();
+    }
+
+    /** 长按操作条里的手动排序：只改这条记录的 updatedAt，挪完保持操作条展开，方便连续挪。 */
+    private void moveRecord(VaultRecord record, boolean up) {
+        try {
+            repository.moveRecord(record.id, up);
+        } catch (Exception e) {
+            UiUtil.toast(this, R.string.move_failed);
+            return;
+        }
+        reload();
+        adapter.setActionRecord(record.id);
     }
 
     @Override

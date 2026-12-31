@@ -52,12 +52,16 @@
     <string name="status">状态</string>
     <string name="status_normal">正常</string>
     <string name="status_deleted">已注销</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
+    <string name="move_failed">移动失败</string>
     <string name="registered_at">账号注册时间</string>
     <string name="registered_at_hint">纯文本，例如 2024-03-15</string>
     <string name="created_at">创建时间</string>
     <string name="updated_at">修改时间</string>
     <string name="topic_required">请输入主题</string>
     <string name="login_name_required">请输入登录名</string>
+    <string name="duplicate_identity">已存在主题与登录名相同的记录</string>
     <string name="show_password">显示密码</string>
     <string name="hide_password">隐藏密码</string>
     <string name="copy">复制</string>

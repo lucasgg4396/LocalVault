@@ -14,6 +14,7 @@ import android.provider.MediaStore;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 
@@ -106,6 +107,7 @@ public class ImportExportActivity extends BaseActivity {
         final TextView scopeDetail = view.findViewById(R.id.scope_detail);
         final TextView modeDetail = view.findViewById(R.id.mode_detail);
         final EditText passwordInput = view.findViewById(R.id.backup_password);
+        final ImageButton togglePassword = view.findViewById(R.id.toggle_backup_password);
         final View generatePassword = view.findViewById(R.id.generate_backup_password);
         final TextView note = view.findViewById(R.id.export_note);
 
@@ -118,6 +120,26 @@ public class ImportExportActivity extends BaseActivity {
                 UiUtil.showPasswordGenerator(ImportExportActivity.this, passwordInput);
             }
         });
+        togglePassword.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                boolean visible = !(passwordInput.getTransformationMethod()
+                        instanceof android.text.method.PasswordTransformationMethod);
+                int selection = Math.min(passwordInput.getSelectionEnd(), passwordInput.length());
+                if (visible) {
+                    passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                            | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+                    togglePassword.setImageResource(R.drawable.ic_eye_off);
+                    togglePassword.setContentDescription(getString(R.string.show_password));
+                } else {
+                    passwordInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                            | android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+                    togglePassword.setImageResource(R.drawable.ic_eye);
+                    togglePassword.setContentDescription(getString(R.string.hide_password));
+                }
+                passwordInput.setSelection(selection);
+            }
+        });
 
         final Runnable updateDetail = new Runnable() {
             @Override
@@ -125,6 +147,7 @@ public class ImportExportActivity extends BaseActivity {
                 int modeId = modeGroup.getCheckedRadioButtonId();
                 boolean plaintext = modeId == R.id.mode_plain;
                 passwordInput.setVisibility(plaintext ? View.GONE : View.VISIBLE);
+                togglePassword.setVisibility(plaintext ? View.GONE : View.VISIBLE);
                 generatePassword.setVisibility(plaintext ? View.GONE : View.VISIBLE);
                 // 加密方式只剩一种，直接说明策略在哪配置
                 modeDetail.setText(plaintext ? R.string.export_mode_plain_desc

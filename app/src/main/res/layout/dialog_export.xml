@@ -150,14 +150,43 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <EditText
-                android:id="@+id/backup_password"
-                style="@style/InputField"
+            <!-- 密码输入行：输入框外观由容器提供，眼睛按钮排在框内右侧 -->
+            <LinearLayout
                 android:layout_width="0dp"
+                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:hint="@string/backup_password_hint_short"
-                android:inputType="textPassword"
-                android:maxLines="1" />
+                android:background="@drawable/bg_input"
+                android:gravity="center_vertical"
+                android:minHeight="44dp"
+                android:orientation="horizontal"
+                android:paddingLeft="12dp"
+                android:paddingRight="2dp">
+
+                <EditText
+                    android:id="@+id/backup_password"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="@string/backup_password_hint_short"
+                    android:inputType="textPassword"
+                    android:maxLines="1"
+                    android:minHeight="40dp"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp"
+                    android:textColor="@color/text_primary"
+                    android:textColorHint="@color/text_secondary"
+                    android:textSize="15sp" />
+
+                <ImageButton
+                    android:id="@+id/toggle_backup_password"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/show_password"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_eye_off" />
+            </LinearLayout>
 
             <Button
                 android:id="@+id/generate_backup_password"

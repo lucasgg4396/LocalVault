@@ -232,6 +232,40 @@ public final class VaultRepository {
         search.remove(id);
     }
 
+    /**
+     * 手动排序：把记录在列表里上挪 / 下挪一位。
+     *
+     * <p>列表按 updatedAt 倒序，所以只把这一条记录的 updatedAt 改成相邻记录的前 / 后
+     * 1 毫秒后落库重排，不新增排序字段，也不改动相邻记录。</p>
+     */
+    public synchronized void moveRecord(String id, boolean up)
+            throws GeneralSecurityException, VaultLockedException {
+        requireUnlocked();
+        int index = -1;
+        for (int i = 0; i < ordered.size(); i++) {
+            if (ordered.get(i).id.equals(id)) {
+                index = i;
+                break;
+            }
+        }
+        int target = up ? index - 1 : index + 1;
+        if (index < 0 || target < 0 || target >= ordered.size()) {
+            return;
+        }
+        VaultRecord record = ordered.get(index);
+        long anchor = ordered.get(target).updatedAt;
+        record.updatedAt = up ? anchor + 1 : Math.max(anchor, 1) - 1;
+        SQLiteDatabase db = db();
+        db.beginTransaction();
+        try {
+            RecordDao.upsert(db, record, dek);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        resort();
+    }
+
     /** 导入批量写入：单事务，失败全部回滚。 */
     public synchronized void saveImported(List<VaultRecord> records)
             throws GeneralSecurityException, VaultLockedException {
