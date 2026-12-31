@@ -2,6 +2,14 @@
 
 LocalVault 的版本更新记录，最新在前。版本遵循[语义化版本 SemVer](https://semver.org)。
 
+## [1.2.1] - 2026-12-31
+
+- 修复复制 / 新增记录未判重：保存前按主题 + 登录名判重，重复时在登录名下方红字提示；编辑仅在标识被改动时判重，历史重复记录仍可正常保存
+- 修复密钥类输入框被当成密码输入、中文输入法被屏蔽：附加密钥、验证器密钥与恢复码改为普通文本输入
+- 新增手动排序：长按操作条提供上移 / 下移，仅调整修改时间即可把指定账号挪出首屏，首条隐藏上移、末条隐藏下移
+- 导出弹框备份密码框内嵌眼睛按钮，可切换明文查看，切到明文导出时随输入框一起隐藏
+- English: LocalVault 1.2.1 blocks saving records whose topic and login name already exist, fixes Chinese input in key fields, adds manual up/down ordering from the long-press action strip, and adds an eye toggle inside the export password field.
+
 ## [1.2.0] - 2026-12-31
 
 - 记录与字段重构：主题（topic）/ 登录名（loginName）统一命名，导入判重改为两者完全一致，导出文件名区分 vault-plain- 与 vault-enc-
