@@ -5,7 +5,7 @@ LocalVault 是密码管理器，安全问题请**私下**报告，不要创建�
 ## 如何报告
 
 1. 首选：GitHub 仓库的 **Security → Report a vulnerability**（私密漏洞报告）。
-2. 备用：仓库维护者公开的主页联系方式（首次发布后在此处补充具体邮箱）。
+2. 备用：通过 GitHub 个人主页 [@lucasgg4396](https://github.com/lucasgg4396) 上的联系方式。
 
 报告请尽量包含：
 

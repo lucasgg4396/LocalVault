@@ -210,7 +210,7 @@
     <string name="immediately">Immediately</string>
     <string name="select_category">Select category</string>
     <string name="selected_count">%1$d selected</string>
-    <string name="backup_kdf_note">Encrypted files use an independent PBKDF2 key derivation with 600000 iterations.</string>
+    <string name="backup_kdf_note">Encrypted files use an independent PBKDF2 key derivation with 210000 iterations.</string>
     <string name="error_encrypted_requires_password">The file contains encrypted fields and requires a backup password</string>
     <string name="error_unsupported_version">Unsupported file version</string>
     <string name="error_tampered">File verification failed; it may have been tampered with</string>
@@ -267,7 +267,7 @@
     <string name="set_master_password">Set master password</string>
     <string name="set_password_summary">Using the built-in default password; set your own password now</string>
     <string name="default_password_is">Current default password: %1$s</string>
-    <string name="default_password_set_note">For quick access, the vault uses a built-in default password (visible only on this device). After setting your own password, it will be required on next launch.</string>
+    <string name="default_password_set_note">For quick access, the vault uses the built-in default password 6666. That password is published in the source code, so until you change it anyone holding the database file can decrypt it — temporary use only. After setting your own password, it will be required on next launch.</string>
     <string name="already_default_password">Already using the default password</string>
     <string name="restore_default_password">Restore default password</string>
     <string name="restore_default_password_done">Default password restored; no password needed on next launch</string>

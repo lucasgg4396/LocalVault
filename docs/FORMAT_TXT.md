@@ -20,7 +20,7 @@
 {"__vault_meta":true,"format":"vault-txt","version":1,"createdAt":1796900000000,
  "encryption":{
    "alg":"AES-256-GCM","v":1,
-   "kdf":{"alg":"PBKDF2-HMAC-SHA256","i":600000,"s":"<base64 salt>"},
+   "kdf":{"alg":"PBKDF2-HMAC-SHA256","i":210000,"s":"<base64 salt>"},
    "check":{"n":"<base64 nonce>","c":"<base64 ciphertext>"}
  }}
 ```
@@ -130,7 +130,7 @@
 ```
 {"__vault_meta":true,"format":"vault-txt","version":1,"createdAt":1796900000000,
  "encryption":{"alg":"AES-256-GCM","v":1,
- "kdf":{"alg":"PBKDF2-HMAC-SHA256","i":600000,"s":"..."},
+ "kdf":{"alg":"PBKDF2-HMAC-SHA256","i":210000,"s":"..."},
  "check":{"n":"...","c":"..."}}}
 {"id":"0b9d...","topic":"Google","loginName":"user@gmail.com",
  "password":{"enc":true,"v":1,"alg":"AES-256-GCM","n":"...","c":"..."}}

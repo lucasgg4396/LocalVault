@@ -16,6 +16,7 @@ captures/
 *.jks.base64
 *.b64
 .screenshots/
+.trae/
 __pycache__/
 *.py[cod]
 PROMPT.md

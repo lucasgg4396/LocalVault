@@ -210,7 +210,7 @@
     <string name="immediately">立即</string>
     <string name="select_category">选择分类</string>
     <string name="selected_count">已选择 %1$d 条</string>
-    <string name="backup_kdf_note">加密文件使用独立的 PBKDF2 密钥派生，迭代次数 600000。</string>
+    <string name="backup_kdf_note">加密文件使用独立的 PBKDF2 密钥派生，迭代次数 210000。</string>
     <string name="error_encrypted_requires_password">文件包含加密字段，必须输入备份密码</string>
     <string name="error_unsupported_version">不支持的文件版本</string>
     <string name="error_tampered">文件校验失败，可能已被篡改</string>
@@ -267,7 +267,7 @@
     <string name="set_master_password">设置主密码</string>
     <string name="set_password_summary">当前使用内置默认密码，建议立即设置自己的密码</string>
     <string name="default_password_is">当前默认密码：%1$s</string>
-    <string name="default_password_set_note">为方便快速进入，密码库使用内置默认密码（仅本机可见）。设置自己的密码后，下次进入需要输入密码。</string>
+    <string name="default_password_set_note">为方便快速进入，密码库使用内置默认密码 6666，该口令公开写在源码里：未改密码前，拿到数据库文件的人可以直接解密，仅适合临时试用。设置自己的密码后，下次进入需要输入密码。</string>
     <string name="already_default_password">当前已在使用默认密码</string>
     <string name="restore_default_password">恢复到默认密码</string>
     <string name="restore_default_password_done">已恢复默认密码，下次启动无需输入密码</string>

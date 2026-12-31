@@ -34,7 +34,7 @@ CREATE TABLE vault_meta (
 |---|---|
 | `format_version` | 数据库/记录格式版本，当前 1 |
 | `kdf_algorithm` | 当前为 `PBKDF2-HMAC-SHA256` |
-| `kdf_iterations` | PBKDF2 迭代次数（默认 600000） |
+| `kdf_iterations` | PBKDF2 迭代次数（默认 210000；旧库首次解锁后迁移到该值） |
 | `kdf_salt` | 16 字节盐 |
 | `encrypted_dek` | 用 KEK 包装的 DEK（GCM 密文含 tag） |
 | `dek_nonce` | 包装 DEK 时使用的 12 字节 nonce |
