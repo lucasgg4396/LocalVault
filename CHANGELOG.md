@@ -2,6 +2,15 @@
 
 LocalVault 的版本更新记录，最新在前。版本遵循[语义化版本 SemVer](https://semver.org)。
 
+## [1.2.0] - 2026-12-31
+
+- 记录与字段重构：主题（topic）/ 登录名（loginName）统一命名，导入判重改为两者完全一致，导出文件名区分 vault-plain- 与 vault-enc-
+- 主页长按操作：条目内嵌「删除 / 多选」操作条，支持切换条目、全选与批量删除，切换分类或搜索自动清空勾选
+- 分类与标签改版：分类改为小圆角色块，标签改为暖橙胶囊并以圆点分隔，支持逐块编辑，自定义字段两行布局并带删除确认
+- 界面细节：密码「生成」内嵌输入框、必填项改为输入框下方红字提示、导出默认改为 JSON、启动图标改为圆角渐变锁、移除列表快速滚动条
+- 密码校验：特殊字符集新增「.」，校验白名单与生成器符号集同步扩展；本地签名脚本改 GBK + CRLF，修复乱码与命令错位
+- English: LocalVault 1.2.0 rebuilds records around topic and login name, adds in-row long-press actions with multi-select batch delete, redesigns categories as rounded chips and tags as warm-orange pills with per-chip editing, polishes form spacing and required-field hints, defaults export to JSON, accepts a dot in passwords, and fixes the local signing script encoding.
+
 ## [1.1.0] - 2026-12-28
 
 - 解锁性能：改为自研 PBKDF2 实现，迭代次数由 600,000 调整为 210,000，旧密码库首次解锁时自动迁移
