@@ -181,8 +181,10 @@ app/src/main/java/com/localvault/
    git push origin vx.y.z
    ```
 
-3. 在 GitHub Actions 页面手动运行 **Prepare release draft**：填入已存在的 tag
-   与中英文 Release 说明（中文 bullet 组在前，空行分隔英文 bullet 组，各 3–5 条）。
+3. 在 GitHub Actions 页面手动运行 **Prepare release draft**：填入已存在的 tag。
+   Release 说明可以留空，此时直接使用 `CHANGELOG.md` 中该版本的条目；也可以手填
+   中文 bullet 组 + 空行 + 英文 bullet 组（各 3–5 条），界面是单行输入框，换行用
+   字面 `\n` 表示。
 4. 工作流会：校验 tag 与 Gradle 版本一致、CHANGELOG 有对应条目、版本号递增 →
    构建未签名 APK → 从仓库 Secrets 解出发布密钥，zipalign + apksigner 签名 →
    校验包名、版本、证书指纹与 SHA-256 → 创建**草稿** Release。

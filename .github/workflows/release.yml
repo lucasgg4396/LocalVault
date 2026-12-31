@@ -13,8 +13,8 @@ on:
         required: true
         type: string
       release_body:
-        description: Bilingual release body, Chinese bullets then a blank line then English bullets (3-5 each)
-        required: true
+        description: Optional bilingual release body, 3-5 Chinese bullets then a blank line then 3-5 English bullets; write \n for line breaks, or leave empty to use the CHANGELOG entry of this version
+        required: false
         type: string
       artifact_only:
         description: Upload the verified files without creating a GitHub release
@@ -46,16 +46,34 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - name: Validate tagged source and release identity
-        env:
-          RELEASE_BODY: ${{ inputs.release_body }}
         run: |
-          python3 scripts/release.py check-body <<< "$RELEASE_BODY"
           git merge-base --is-ancestor "refs/tags/$RELEASE_TAG^{commit}" origin/main
           python3 scripts/release.py identity --tag "$RELEASE_TAG" --output "$RUNNER_TEMP/release"
-          printf '%s\n' "$RELEASE_BODY" > "$RUNNER_TEMP/release/release-notes.md"
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo 'A release or draft already exists for this tag; its assets will not be replaced'; exit 1
           fi
+      - name: Resolve release notes from the input or the CHANGELOG entry
+        env:
+          RELEASE_BODY: ${{ inputs.release_body }}
+        run: |
+          notes="$RUNNER_TEMP/release/release-notes.md"
+          if [ -n "${RELEASE_BODY//[[:space:]]/}" ]; then
+            body="$(printf '%b\n' "$RELEASE_BODY")"
+            python3 scripts/release.py check-body <<< "$body"
+            printf '%s\n' "$body" > "$notes"
+            exit 0
+          fi
+          # 输入留空时直接取本 tag 的 CHANGELOG 条目；脚本取自 tag 的代码树，故逻辑内联。
+          python3 - "$RELEASE_TAG" "$notes" <<'PY'
+          import pathlib, re, sys
+          version = sys.argv[1][1:] if sys.argv[1].startswith('v') else sys.argv[1]
+          source = pathlib.Path('CHANGELOG.md').read_text(encoding='utf-8')
+          match = re.search(r'^## \[' + re.escape(version) + r'\][^\n]*\n(.*?)(?=^## |\Z)',
+                            source, re.MULTILINE | re.DOTALL)
+          if not match or not match.group(1).strip():
+              sys.exit('CHANGELOG.md needs a nonempty entry for ' + version)
+          pathlib.Path(sys.argv[2]).write_text(match.group(1).strip() + '\n', encoding='utf-8')
+          PY
       - name: Build unsigned release APK
         # v1.0.0 tag 内的 gradlew 缺少可执行位（Windows 提交遗留），用 bash 直接调用以绕过。
         run: bash gradlew --no-daemon :app:assembleRelease
